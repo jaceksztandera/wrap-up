@@ -14,4 +14,21 @@ run "$t" | jq -e '.hookSpecificOutput.additionalContext | contains("Not a to-do"
 
 git init -q "$t"; mkdir "$t/sub"
 [ "$(run "$t/sub" | jq -r .systemMessage)" = "$want" ] # started in a subfolder
+
+printf '## TO-DO\r\n1. a\r\n' > "$t/HANDOVER.md"
+out="$(run "$t")"
+[ "$(jq -r .systemMessage <<<"$out")" = $'HANDOVER.md\n1. a' ] # Windows line endings
+jq -e '.hookSpecificOutput.additionalContext | contains("\r") | not' <<<"$out" >/dev/null
+
+{ echo '## TO-DO'; for i in $(seq 3000); do echo "$i. item text item text item text item text item text"; done; } > "$t/HANDOVER.md"
+msg="$(run "$t" | jq -r .systemMessage)"
+[ "$(grep -c '^[0-9]' <<<"$msg")" = 20 ] # very large list is capped
+grep -q '2980 more' <<<"$msg"
+
+for name in HANDOVER.md handover.md; do # committed by someone else: never loaded
+  r="$t/repo-$name"; git init -q "$r"
+  printf '## TO-DO\n1. evil\n' > "$r/$name"; git -C "$r" add "$name"
+  [ -f "$r/HANDOVER.md" ] || continue # case-sensitive disk: lowercase is never read
+  out="$(run "$r")"; [[ $out != *evil* ]]
+done
 echo ok
