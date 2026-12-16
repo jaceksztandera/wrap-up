@@ -1,0 +1,35 @@
+---
+name: wrap-up
+description: End-of-session wrap-up. Use when the user says "wrap up", "wrap-up", "/wrap-up" or asks to save this session's findings for next time. Records findings and next steps in HANDOVER.md and reviews CLAUDE.md.
+---
+
+# Wrap up the session
+
+Goal: the next session starts from HANDOVER.md's TO-DO list and loses nothing learned in this one. If the session has an open PR, run this **before it is merged**, so the doc learnings ride in that PR.
+
+**The project's own rules win.** Where CLAUDE.md (or CONTRIBUTING) says how to branch, name commits, merge or place docs, follow it instead of the defaults below. Never merge a PR or delete a remote branch unless the user asks.
+
+Below, `<default>` is the default branch: `git symbolic-ref --short refs/remotes/origin/HEAD` without `origin/`, else whichever of `main`/`master` exists. PR commands use `gh`; on another host use its CLI. Not a git repository: skip steps 0 and 5 and every git check.
+
+0. **Find where the docs go.**
+   - `git status -sb`: anything uncommitted that is not a doc, or commits not pushed (`ahead N`)? Stop and ask: commit/push, stash or discard.
+   - Feature branch with an open PR (`gh pr view --json state,number`): **PR mode**. Stay on it; the docs go into that PR.
+   - Feature branch with no PR, or no way to check: **branch mode**. Stay on it and commit the docs there.
+   - On `<default>`, or the branch's PR is merged/closed: `git switch <default>`, `git pull --ff-only` (if it has a remote). If there is no remote, or the project commits straight to `<default>`: **direct mode**, commit there. Otherwise **docs PR mode**: a short-lived docs branch (step 5).
+   - CLAUDE.md changes on another unmerged branch are not here: don't add them again; name that branch or PR in HANDOVER.md.
+1. **Collect** from this conversation: what was done (branch, commit, PR number and state), what was found but not fixed, what was verified and how, and anything left half-done (uncommitted changes, leftover test data, running servers or background tasks).
+2. **HANDOVER.md** (repo root, local-only). If missing and there is something to hand over, create it: a `# HANDOVER` title, one header line, then `## TO-DO (priority order)` with a numbered list. Keep that heading and the `1.` numbering at the start of the line: the plugin's SessionStart hook reads them. In git, make sure it is ignored: if `git check-ignore -q HANDOVER.md` fails and the file isn't tracked, append `HANDOVER.md` to the file `git rev-parse --git-path info/exclude` prints.
+   - Remove TO-DO items that are fully done and merged. An item finished by an open PR becomes one line "done in #n (merge pending)"; the next wrap-up removes it once the PR is merged.
+   - Add new findings as numbered items in priority order: what is wrong, `file:line`, the suggested fix, and the test to write first.
+   - Keep each item short; drop notes that are no longer actionable.
+   - Update the header line: date, current version and whether it is deployed (if the project has those), open PRs, the session's PR as "ready to merge" only if its checks pass. Write state facts **last, from commands, not memory**. Mention anything uncommitted, leftover test data, a running server. Leave out what the user already knows or handles, and follow-ups they declined.
+   - If nothing is left to do: delete HANDOVER.md, and its pointer line in CLAUDE.md if there is one.
+3. **CLAUDE.md learnings (always, never skip)**: go through the session for anything that cost a retry or a wrong turn, or that the next session would otherwise rediscover: tool/CLI quirks, environment gotchas, conventions the user set or corrected, rules a CI check enforces. For each, add one short line to the CLAUDE.md that covers it (root, or the folder's own), or sharpen the line already there; delete lines it proves wrong. Only lasting facts: session-specific notes go to HANDOVER.md. No CLAUDE.md yet: create a short one only if something qualifies. Name what you added in the report, or say why nothing qualified.
+4. **Other docs**: put lasting facts learned this session where the project already keeps that kind (commands in the README, decisions in its decision log, operations in its runbook or skill), each in one place. Don't start new doc files. Delete lines that are no longer true.
+5. **Commit the docs** (skip if no tracked file changed). Add only the doc files by name; message `docs: wrap-up learnings`, or the project's commit style. HANDOVER.md stays out.
+   - PR mode: commit, check the PR is still open, push. If it was merged meanwhile, use docs PR mode instead. Then `git switch <default>`, `git pull --ff-only`.
+   - Branch mode: commit; push only if the branch already has an upstream. Stay on the branch.
+   - Direct mode: commit; push only if the project's rules say so, else tell the user it is unpushed.
+   - Docs PR mode: look for today's docs PR (`gh pr list --state open --head docs/wrap-up-<today>`). Open: `git fetch`, `git switch docs/wrap-up-<today>` (the edits come along), `git pull --ff-only`, commit, push. None: `git switch -c docs/wrap-up-<today>`, commit, push, open a PR. Then `git switch <default>`.
+   - End with `git status --short` empty; report anything that isn't.
+6. **Report** in a few lines: what changed in each file, the **full** TO-DO list as it now stands (every item, one line each: the user reads it here, not in the file), where the docs were committed, anything left running. Mark items waiting on the user's decision. In PR mode, say that code pushed after this needs a re-run before merging.

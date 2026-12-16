@@ -1,0 +1,11 @@
+{
+  "name": "wrap-up",
+  "owner": { "name": "jaceksztandera" },
+  "plugins": [
+    {
+      "name": "wrap-up",
+      "source": "./",
+      "description": "End-of-session wrap-up: next steps in HANDOVER.md, learnings in CLAUDE.md, and the TO-DO list shown at the next session start"
+    }
+  ]
+}
