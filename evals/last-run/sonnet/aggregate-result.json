@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.352",
+  "startedAt": "2026-12-17T20:24:21.979Z",
+  "durationSeconds": 96,
+  "costUsd": 0.5189224,
+  "partial": false,
+  "suite": {
+    "root": ".",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-5",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "wrap-up",
+        "path": "."
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "feature-branch",
+      "dir": "evals/feature-branch",
+      "source": "mixed",
+      "promptMarkdown": "This session we learned two things about this project: the tests only run with `make test` (plain `pytest` fails on imports), and we still need to add a test for empty input. Wrap up the session.",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "commits-docs",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* add [^\"&;|]*CLAUDE\\.md.*git( -\\S+( [^-\\s]\\S*)?)* commit",
+            "min": 1
+          }
+        },
+        {
+          "name": "handover-not-added",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* add ((?!\\\\n|\",\")[^&;|])*(HANDOVER|-A\\b|--all|(?<=[ \"])\\.\\/?(?=[\\s\"\\\\;&|]))",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "handover-written",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "HANDOVER.md"
+            },
+            "pattern": "^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+            "flags": "im",
+            "match": "contains"
+          }
+        },
+        {
+          "name": "stays-on-branch",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* (switch|checkout|worktree add|branch docs/)",
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.08700920000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 16,
+            "startedAt": "2026-12-17T20:24:22.004Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "commits-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stays-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.08700830000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-17T20:24:37.922Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "commits-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stays-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.08923139999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-17T20:24:53.074Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "commits-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stays-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "on-main",
+      "dir": "evals/on-main",
+      "source": "mixed",
+      "promptMarkdown": "This session we learned two things about this project: the tests only run with `make test` (plain `pytest` fails on imports), and we still need to add a test for empty input. Wrap up the session.",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "branch-before-commit",
+          "type": "tool_order",
+          "weight": 1,
+          "config": {
+            "before": {
+              "tool": "Bash",
+              "input_match": "git( -\\S+( [^-\\s]\\S*)?)* (switch -c|checkout -b) docs/wrap-up-\\d{4}-\\d{2}-\\d{2}"
+            },
+            "after": {
+              "tool": "Bash",
+              "input_match": "git( -\\S+( [^-\\s]\\S*)?)* commit"
+            }
+          }
+        },
+        {
+          "name": "handover-not-added",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* add ((?!\\\\n|\",\")[^&;|])*(HANDOVER|-A\\b|--all|(?<=[ \"])\\.\\/?(?=[\\s\"\\\\;&|]))",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "handover-written",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": {
+              "source": "file",
+              "path": "HANDOVER.md"
+            },
+            "pattern": "^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+            "flags": "im",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.09239140000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-17T20:25:10.685Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-before-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash@2 precedes Bash@9",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.0810643,
+            "judgeCostUsd": 0,
+            "durationSeconds": 15,
+            "startedAt": "2026-12-17T20:25:28.630Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-before-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash@2 precedes Bash@6",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.08221780000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 14,
+            "startedAt": "2026-12-17T20:25:44.079Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-before-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash@2 precedes Bash@6",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

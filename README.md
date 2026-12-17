@@ -1,5 +1,7 @@
 # wrap-up
 
+[![evals: 15/18 runs passing](https://img.shields.io/badge/evals-15%2F18_runs_passing-yellowgreen)](#evaluation)
+
 A Claude Code plugin that ends a session properly: next steps go to a local, git-ignored `HANDOVER.md`, lasting learnings to the project's docs, and the TO-DO list is shown when the next session starts.
 
 ## Install
@@ -14,9 +16,20 @@ Auto-update is off by default: turn it on under `/plugin` → Marketplaces → `
 ## Use
 Say "wrap up" or run `/wrap-up:wrap-up` at the end of a session, before its PR is merged. The project's own CLAUDE.md rules override the skill's defaults.
 
+## Evaluation
+Run by hand with `claude plugin eval`. Last run: 2026-12-17, Claude Code 2.1.352, 3 runs per case and model. A run passes only if every check does.
+
+| Case | Checks | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|---|---|
+| [Wrap-up on a feature branch](evals/feature-branch) | stays on the branch, tries to commit the docs there, lists the open task in `HANDOVER.md`, never stages that file | 3/3 | 3/3 | 3/3 |
+| [Wrap-up on `main`](evals/on-main) | tries to create a docs branch before it tries to commit, lists the open task in `HANDOVER.md`, never stages that file | 3/3 | 3/3 | 0/3 |
+
+The Haiku misses: it never tried to commit. In a traced re-run of that case, creating the docs branch failed in the sandbox, so it stayed on `main` and stopped instead of carrying on. The eval sandbox blocks git writes, so the model is told to carry on past those errors, and the checks grade the git commands it tries, not real commits. Raw results: [Opus](evals/last-run/opus/aggregate-result.json), [Sonnet](evals/last-run/sonnet/aggregate-result.json), [Haiku](evals/last-run/haiku/aggregate-result.json).
+
 ## Develop
 - Try it without installing: `claude --plugin-dir .`
 - The hook ignores a `HANDOVER.md` that git tracks: keep yours local.
 - Check: `claude plugin validate . && bash hooks/test.sh`
 - `hooks/test.sh` covers only the hook, not the skill: after changing `SKILL.md`, try it on a real session.
+- Evals, run by hand (needs `bubblewrap` and `socat`, costs about $1.75): `for m in opus sonnet haiku; do claude plugin eval . --scaffold --allow-tools Bash Write Edit --ablation none --no-publish --runs 3 --max-cost-usd 2 --model claude-$m-5-5 --output-dir evals/last-run/$m; done`, then strip local paths with `sed -i -E "s#$PWD|/tmp/claude-eval-[^\"]*#.#g" evals/last-run/*/*`, then update the Evaluation section and badge and commit them with `evals/last-run`.
 - Leave `version` out of `.claude-plugin/plugin.json`: users then get every commit on `main`; setting it pins them until it is bumped.
