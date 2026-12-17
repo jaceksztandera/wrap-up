@@ -10,5 +10,9 @@ Commands are in the README under "Develop".
 - `input_match` runs on the JSON-encoded tool input (quotes are `\"`, newlines a literal `\n`, then `","description"`): stop a pattern there, and test it on sample commands with `node` before paying for a run.
 - Haiku fails `on-main` every time because the sandbox blocks creating the docs branch: not a skill bug, don't loosen the check for it.
 
+## Hook
+- Claude Code caps `additionalContext` and `systemMessage` at 10,000 characters each; above that Claude gets only a file path and a preview of up to 2,000. Check the length when changing the hook's text or the skill's HANDOVER.md limits.
+- `GIT_TEST_ASSUME_DIFFERENT_OWNER=1` makes git refuse a repo as if another user owned it: use it to test the hook on such a repo.
+
 ## GitHub
 - `gh pr edit` fails here with a "Projects (classic)" error and changes nothing: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>`.
