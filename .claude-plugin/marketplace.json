@@ -1,6 +1,7 @@
 {
   "name": "wrap-up",
   "owner": { "name": "jaceksztandera" },
+  "description": "End-of-session wrap-up for Claude Code: hand over next steps and learnings to the next session",
   "plugins": [
     {
       "name": "wrap-up",
