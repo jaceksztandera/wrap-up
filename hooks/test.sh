@@ -25,6 +25,9 @@ out="$(run "$t")"
 [ "$(jq -r .systemMessage <<<"$out")" = $'HANDOVER: 1 to do\n\nREADY\n  1. a' ] # Windows line endings
 jq -e '.hookSpecificOutput.additionalContext | contains("\r") | not' <<<"$out" >/dev/null
 
+printf '## To-do\n1. a\n' > "$t/HANDOVER.md"
+[[ "$(run "$t" | jq -r .systemMessage)" == *"no numbered items"* ]] # misspelt heading: not "0 to do"
+
 { echo '## TO-DO'; for i in $(seq 3000); do echo "$i. item text item text item text item text item text"; done; } > "$t/HANDOVER.md"
 msg="$(run "$t" | jq -r .systemMessage)"
 [ "$(grep -c '^  [0-9]' <<<"$msg")" = 20 ] # very large list is capped
@@ -38,16 +41,22 @@ for name in HANDOVER.md handover.md; do # committed by someone else: never loade
 done
 out="$(GIT_TEST_ASSUME_DIFFERENT_OWNER=1 run "$t/repo-HANDOVER.md")" # git refuses the repo: not loaded either
 [[ $out == *"Another user owns"* && $out != *evil* ]]
+echo garbage > "$t/repo-HANDOVER.md/.git/index" # git cannot say whether the file is tracked: not loaded either
+out="$(run "$t/repo-HANDOVER.md")"; [[ $out == *"could not check"* && $out != *evil* ]]
 
 m="$t/main repo"; git init -q "$m"
 git -C "$m" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
 git -C "$m" worktree add -q "$t/linked" 2>/dev/null; mkdir "$t/linked/sub"
 printf '## TO-DO\n1. old\n' > "$t/linked/HANDOVER.md"
-[[ "$(run "$t/linked" | jq -r .systemMessage)" == *"1. old" ]] # no list in the main folder: the worktree's own
+[[ "$(run "$t/linked" | jq -r .systemMessage)" == *"1. old" ]] # no list in the main folder: the worktree's own, no warning
 printf '## TO-DO\n1. main\n' > "$m/HANDOVER.md"
 for d in "$m" "$t/linked" "$t/linked/sub"; do
-  [[ "$(run "$d" | jq -r .systemMessage)" == *"1. main" ]] # linked worktree shows the main folder's list
+  [[ "$(run "$d" | jq -r .systemMessage)" == *"1. main"* ]] # linked worktree shows the main folder's list
 done
+[[ "$(run "$t/linked/sub" | jq -r .systemMessage)" == *"linked/HANDOVER.md is not shown"* ]] # and names its own hidden one
+[[ "$(run "$m")" != *"not shown"* ]]
+git -C "$t/linked" add HANDOVER.md
+[[ "$(run "$t/linked")" != *"not shown"* ]] # tracked there: came with the repo, so don't suggest merging it
 
 { echo '## TO-DO'; for i in $(seq 20); do printf '%d. %0190d\n' "$i" 0; done; } > "$m/HANDOVER.md"
 [ "$(run "$m" | jq '.hookSpecificOutput.additionalContext | length')" -lt 10000 ] # the skill's 4,000-character limit fits Claude Code's cap

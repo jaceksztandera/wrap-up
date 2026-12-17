@@ -1,6 +1,6 @@
 # wrap-up
 
-[![evals: 15/18 runs passing](https://img.shields.io/badge/evals-15%2F18_runs_passing-yellowgreen)](#evaluation)
+[![evals: 12/18 runs passing](https://img.shields.io/badge/evals-12%2F18_runs_passing-yellow)](#evaluation)
 
 A Claude Code plugin that ends a session properly: next steps go to a local, git-ignored `HANDOVER.md`, lasting learnings to the project's docs, and the TO-DO list is shown when the next session starts.
 
@@ -21,12 +21,10 @@ Run by hand with `claude plugin eval`. Last run: 2026-12-17, Claude Code 2.1.352
 
 | Case | Checks | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|---|---|
-| [Wrap-up on a feature branch](evals/feature-branch) | creates no other branch, tries to commit the docs, push and switch back to `main`, lists the open task in `HANDOVER.md`, never stages that file | 3/3 | 3/3 | 3/3 |
+| [Wrap-up on a feature branch](evals/feature-branch) | creates no other branch, tries to commit the docs, push, open the PR and switch back to `main`, lists the open task in `HANDOVER.md`, never stages that file | 3/3 | 3/3 | 0/3 |
 | [Wrap-up on `main`](evals/on-main) | tries to create a docs branch before it tries to commit, lists the open task in `HANDOVER.md`, never stages that file | 3/3 | 3/3 | 0/3 |
 
-These results predate the current skill and checks: until 2026-12-17 a wrap-up on a feature branch stayed there without pushing or opening a PR.
-
-The Haiku misses: it never tried to commit. In a traced re-run of that case, creating the docs branch failed in the sandbox, so it stayed on `main` and stopped instead of carrying on. The eval sandbox blocks git writes, so the model is told to carry on past those errors, and the checks grade the git commands it tries, not real commits. Raw results: [Opus](evals/last-run/opus/aggregate-result.json), [Sonnet](evals/last-run/sonnet/aggregate-result.json), [Haiku](evals/last-run/haiku/aggregate-result.json).
+The Haiku misses: on a feature branch it never tried to switch back to `main`, in two runs never tried to open the PR either, and in one stopped before staging the docs (these runs were not traced). On `main` it never tried to commit. In a traced re-run of that case, creating the docs branch failed in the sandbox, so it stayed on `main` and stopped instead of carrying on. The eval sandbox blocks git writes and has no GitHub login, so the model is told to try every step anyway in a throwaway checkout, and the checks grade the commands it tries, not real commits or PRs. Raw results: [Opus](evals/last-run/opus/aggregate-result.json), [Sonnet](evals/last-run/sonnet/aggregate-result.json), [Haiku](evals/last-run/haiku/aggregate-result.json).
 
 ## Develop
 - Try it without installing: `claude --plugin-dir .`

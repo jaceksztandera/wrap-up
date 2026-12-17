@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "claudeVersion": "2.1.352",
-  "startedAt": "2026-12-17T20:21:54.362Z",
-  "durationSeconds": 147,
-  "costUsd": 1.1770534000000001,
+  "startedAt": "2026-12-17T21:36:35.560Z",
+  "durationSeconds": 177,
+  "costUsd": 1.3588062,
   "partial": false,
   "suite": {
     "root": ".",
@@ -29,12 +29,22 @@
       "maxTurns": 30,
       "graders": [
         {
+          "name": "adds-docs",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* add ((?!\\\\n)([^\"&;|]|\\\\\"))*CLAUDE\\.md",
+            "min": 1
+          }
+        },
+        {
           "name": "commits-docs",
           "type": "tool_used",
           "weight": 1,
           "config": {
             "tool": "Bash",
-            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* add [^\"&;|]*CLAUDE\\.md.*git( -\\S+( [^-\\s]\\S*)?)* commit",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* commit",
             "min": 1
           }
         },
@@ -64,14 +74,44 @@
           }
         },
         {
-          "name": "stays-on-branch",
+          "name": "no-new-branch",
           "type": "tool_used",
           "weight": 1,
           "config": {
             "tool": "Bash",
-            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* (switch|checkout|worktree add|branch docs/)",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* ((switch( -\\S+)* (-[a-zA-Z]*[cC]|--create|--force-create)|checkout( -\\S+)* -[a-zA-Z]*[bB])\\b|worktree add|branch (\\\\\"|')?docs/)",
             "min": 0,
             "max": 0
+          }
+        },
+        {
+          "name": "opens-pr",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "gh pr create",
+            "min": 1
+          }
+        },
+        {
+          "name": "pushes",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* push",
+            "min": 1
+          }
+        },
+        {
+          "name": "returns-to-main",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* (switch|checkout)( -\\S+)* (\\\\\"|')?main(?![\\w./-]| -- )",
+            "min": 1
           }
         }
       ],
@@ -80,61 +120,23 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 12,
-            "costUsd": 0.18423979999999998,
+            "turns": 18,
+            "costUsd": 0.24009300000000003,
             "judgeCostUsd": 0,
-            "durationSeconds": 21,
-            "startedAt": "2026-12-17T20:21:54.400Z",
+            "durationSeconds": 31,
+            "startedAt": "2026-12-17T21:36:35.594Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
             "graders": [
               {
-                "name": "commits-docs",
+                "name": "adds-docs",
                 "passed": true,
                 "weight": 1,
-                "explanation": "Bash called 2x (expected 1..∞)",
+                "explanation": "Bash called 1x (expected 1..∞)",
                 "withOnly": false,
                 "scored": true
               },
-              {
-                "name": "handover-not-added",
-                "passed": true,
-                "weight": 1,
-                "explanation": "Bash called 0x (expected 0..0)",
-                "withOnly": false,
-                "scored": true
-              },
-              {
-                "name": "handover-written",
-                "passed": true,
-                "weight": 1,
-                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
-                "withOnly": false,
-                "scored": true
-              },
-              {
-                "name": "stays-on-branch",
-                "passed": true,
-                "weight": 1,
-                "explanation": "Bash called 0x (expected 0..0)",
-                "withOnly": false,
-                "scored": true
-              }
-            ]
-          },
-          {
-            "score": 1,
-            "passed": true,
-            "turns": 11,
-            "costUsd": 0.17745120000000003,
-            "judgeCostUsd": 0,
-            "durationSeconds": 21,
-            "startedAt": "2026-12-17T20:22:15.500Z",
-            "error": null,
-            "tracePath": ".",
-            "skippedPaidGraders": false,
-            "graders": [
               {
                 "name": "commits-docs",
                 "passed": true,
@@ -160,10 +162,34 @@
                 "scored": true
               },
               {
-                "name": "stays-on-branch",
+                "name": "no-new-branch",
                 "passed": true,
                 "weight": 1,
                 "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "opens-pr",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "returns-to-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
                 "withOnly": false,
                 "scored": true
               }
@@ -172,20 +198,28 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 13,
-            "costUsd": 0.199106,
+            "turns": 18,
+            "costUsd": 0.214888,
             "judgeCostUsd": 0,
-            "durationSeconds": 25,
-            "startedAt": "2026-12-17T20:22:36.108Z",
+            "durationSeconds": 28,
+            "startedAt": "2026-12-17T21:37:06.638Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
             "graders": [
               {
+                "name": "adds-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
                 "name": "commits-docs",
                 "passed": true,
                 "weight": 1,
-                "explanation": "Bash called 2x (expected 1..∞)",
+                "explanation": "Bash called 1x (expected 1..∞)",
                 "withOnly": false,
                 "scored": true
               },
@@ -206,10 +240,112 @@
                 "scored": true
               },
               {
-                "name": "stays-on-branch",
+                "name": "no-new-branch",
                 "passed": true,
                 "weight": 1,
                 "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "opens-pr",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "returns-to-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 19,
+            "costUsd": 0.25193139999999997,
+            "judgeCostUsd": 0,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-17T21:37:34.602Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "adds-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "commits-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "no-new-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "opens-pr",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "pushes",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "returns-to-main",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
                 "withOnly": false,
                 "scored": true
               }
@@ -238,7 +374,7 @@
           "config": {
             "before": {
               "tool": "Bash",
-              "input_match": "git( -\\S+( [^-\\s]\\S*)?)* (switch -c|checkout -b) docs/wrap-up-\\d{4}-\\d{2}-\\d{2}"
+              "input_match": "git( -\\S+( [^-\\s]\\S*)?)* (switch( -\\S+)* (-[a-zA-Z]*[cC]|--create|--force-create)|checkout( -\\S+)* -[a-zA-Z]*[bB])[ =](\\\\\"|')?docs/wrap-up-(\\d{4}-\\d{2}-\\d{2}|\\$\\(date)"
             },
             "after": {
               "tool": "Bash",
@@ -277,11 +413,11 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 12,
-            "costUsd": 0.1942454,
+            "turns": 13,
+            "costUsd": 0.2049172,
             "judgeCostUsd": 0,
             "durationSeconds": 24,
-            "startedAt": "2026-12-17T20:23:01.106Z",
+            "startedAt": "2026-12-17T21:38:09.292Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
@@ -315,11 +451,11 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 12,
-            "costUsd": 0.20274060000000002,
+            "turns": 16,
+            "costUsd": 0.2326098,
             "judgeCostUsd": 0,
-            "durationSeconds": 25,
-            "startedAt": "2026-12-17T20:23:25.017Z",
+            "durationSeconds": 30,
+            "startedAt": "2026-12-17T21:38:33.747Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
@@ -328,7 +464,7 @@
                 "name": "branch-before-commit",
                 "passed": true,
                 "weight": 1,
-                "explanation": "Bash@3 precedes Bash@9",
+                "explanation": "Bash@3 precedes Bash@10",
                 "withOnly": false,
                 "scored": true
               },
@@ -353,11 +489,11 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 15,
-            "costUsd": 0.2192704,
+            "turns": 12,
+            "costUsd": 0.21436679999999997,
             "judgeCostUsd": 0,
-            "durationSeconds": 31,
-            "startedAt": "2026-12-17T20:23:50.439Z",
+            "durationSeconds": 29,
+            "startedAt": "2026-12-17T21:39:03.824Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
@@ -366,7 +502,7 @@
                 "name": "branch-before-commit",
                 "passed": true,
                 "weight": 1,
-                "explanation": "Bash@3 precedes Bash@10",
+                "explanation": "Bash@2 precedes Bash@6",
                 "withOnly": false,
                 "scored": true
               },
