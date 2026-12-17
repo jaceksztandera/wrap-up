@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Self-check for show-handover.sh: bash hooks/test.sh
 set -euo pipefail
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null # GitHub's runners trust every repo owner (safe.directory=*)
 hook="$(cd "$(dirname "$0")" && pwd)/show-handover.sh"
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
 run() { CLAUDE_PROJECT_DIR="$1" bash "$hook"; }
