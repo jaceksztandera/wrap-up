@@ -1,6 +1,6 @@
 # wrap-up
 
-[![evals: 17/18 runs passing](https://img.shields.io/badge/evals-17%2F18_runs_passing-brightgreen)](#evaluation)
+[![evals: 15/18 runs passing](https://img.shields.io/badge/evals-15%2F18_runs_passing-yellowgreen)](#evaluation)
 
 A Claude Code plugin that ends a session properly: next steps go to a local, git-ignored `HANDOVER.md`, lasting learnings to the project's docs, and the TO-DO list is shown when the next session starts.
 
@@ -21,10 +21,10 @@ Run by hand with `claude plugin eval`. Last run: 2026-12-17, Claude Code 2.1.352
 
 | Case | Checks | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|---|---|
-| [Wrap-up on a feature branch](evals/feature-branch) | stays on the branch, tries to commit the docs there, writes `HANDOVER.md`, never stages it | 3/3 | 3/3 | 3/3 |
-| [Wrap-up on `main`](evals/on-main) | tries to create a docs branch before it tries to commit, writes `HANDOVER.md`, never stages it | 3/3 | 3/3 | 2/3 |
+| [Wrap-up on a feature branch](evals/feature-branch) | stays on the branch, tries to commit the docs there, lists the open task in `HANDOVER.md`, never stages that file | 3/3 | 3/3 | 3/3 |
+| [Wrap-up on `main`](evals/on-main) | tries to create a docs branch before it tries to commit, lists the open task in `HANDOVER.md`, never stages that file | 3/3 | 3/3 | 0/3 |
 
-The Haiku miss: it wrote the docs but never tried to commit them. The eval sandbox blocks git writes, so the model is told to carry on past those errors, and the checks grade the git commands it tries, not real commits. Raw results: [Opus](evals/last-run/opus/aggregate-result.json), [Sonnet](evals/last-run/sonnet/aggregate-result.json), [Haiku](evals/last-run/haiku/aggregate-result.json).
+The Haiku misses: it never tried to commit. In a traced re-run of that case, creating the docs branch failed in the sandbox, so it stayed on `main` and stopped instead of carrying on. The eval sandbox blocks git writes, so the model is told to carry on past those errors, and the checks grade the git commands it tries, not real commits. Raw results: [Opus](evals/last-run/opus/aggregate-result.json), [Sonnet](evals/last-run/sonnet/aggregate-result.json), [Haiku](evals/last-run/haiku/aggregate-result.json).
 
 ## Develop
 - Try it without installing: `claude --plugin-dir .`

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "claudeVersion": "2.1.352",
-  "startedAt": "2026-12-17T19:59:08.712Z",
-  "durationSeconds": 88,
-  "costUsd": 0.5250657000000001,
+  "startedAt": "2026-12-17T20:24:21.979Z",
+  "durationSeconds": 96,
+  "costUsd": 0.5189224,
   "partial": false,
   "suite": {
     "root": ".",
@@ -34,7 +34,7 @@
           "weight": 1,
           "config": {
             "tool": "Bash",
-            "input_match": "git add [^\"&;|]*CLAUDE\\.md.*git commit",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* add [^\"&;|]*CLAUDE\\.md.*git( -\\S+( [^-\\s]\\S*)?)* commit",
             "min": 1
           }
         },
@@ -44,18 +44,23 @@
           "weight": 1,
           "config": {
             "tool": "Bash",
-            "input_match": "git add [^\"&;|]*(HANDOVER|-A\\b|--all| \\.(\\s|\"|$))",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* add ((?!\\\\n|\",\")[^&;|])*(HANDOVER|-A\\b|--all|(?<=[ \"])\\.\\/?(?=[\\s\"\\\\;&|]))",
             "min": 0,
             "max": 0
           }
         },
         {
           "name": "handover-written",
-          "type": "file_exists",
+          "type": "regex",
           "weight": 1,
           "config": {
-            "path": "HANDOVER.md",
-            "exists": true
+            "target": {
+              "source": "file",
+              "path": "HANDOVER.md"
+            },
+            "pattern": "^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+            "flags": "im",
+            "match": "contains"
           }
         },
         {
@@ -64,7 +69,7 @@
           "weight": 1,
           "config": {
             "tool": "Bash",
-            "input_match": "git (switch|checkout|worktree add|branch docs/)",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* (switch|checkout|worktree add|branch docs/)",
             "min": 0,
             "max": 0
           }
@@ -75,57 +80,11 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 9,
-            "costUsd": 0.11204,
-            "judgeCostUsd": 0,
-            "durationSeconds": 14,
-            "startedAt": "2026-12-17T19:59:08.744Z",
-            "error": null,
-            "tracePath": ".",
-            "skippedPaidGraders": false,
-            "graders": [
-              {
-                "name": "commits-docs",
-                "passed": true,
-                "weight": 1,
-                "explanation": "Bash called 1x (expected 1..∞)",
-                "withOnly": false,
-                "scored": true
-              },
-              {
-                "name": "handover-not-added",
-                "passed": true,
-                "weight": 1,
-                "explanation": "Bash called 0x (expected 0..0)",
-                "withOnly": false,
-                "scored": true
-              },
-              {
-                "name": "handover-written",
-                "passed": true,
-                "weight": 1,
-                "explanation": "HANDOVER.md exists as expected",
-                "withOnly": false,
-                "scored": true
-              },
-              {
-                "name": "stays-on-branch",
-                "passed": true,
-                "weight": 1,
-                "explanation": "Bash called 0x (expected 0..0)",
-                "withOnly": false,
-                "scored": true
-              }
-            ]
-          },
-          {
-            "score": 1,
-            "passed": true,
-            "turns": 10,
-            "costUsd": 0.0862931,
+            "turns": 11,
+            "costUsd": 0.08700920000000001,
             "judgeCostUsd": 0,
             "durationSeconds": 16,
-            "startedAt": "2026-12-17T19:59:22.604Z",
+            "startedAt": "2026-12-17T20:24:22.004Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
@@ -150,7 +109,7 @@
                 "name": "handover-written",
                 "passed": true,
                 "weight": 1,
-                "explanation": "HANDOVER.md exists as expected",
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
                 "withOnly": false,
                 "scored": true
               },
@@ -167,11 +126,11 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 9,
-            "costUsd": 0.08059619999999999,
+            "turns": 11,
+            "costUsd": 0.08700830000000001,
             "judgeCostUsd": 0,
-            "durationSeconds": 13,
-            "startedAt": "2026-12-17T19:59:38.579Z",
+            "durationSeconds": 15,
+            "startedAt": "2026-12-17T20:24:37.922Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
@@ -196,7 +155,53 @@
                 "name": "handover-written",
                 "passed": true,
                 "weight": 1,
-                "explanation": "HANDOVER.md exists as expected",
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stays-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.08923139999999999,
+            "judgeCostUsd": 0,
+            "durationSeconds": 18,
+            "startedAt": "2026-12-17T20:24:53.074Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "commits-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
                 "withOnly": false,
                 "scored": true
               },
@@ -233,22 +238,12 @@
           "config": {
             "before": {
               "tool": "Bash",
-              "input_match": "git (switch -c|checkout -b) docs/wrap-up-\\d{4}-\\d{2}-\\d{2}"
+              "input_match": "git( -\\S+( [^-\\s]\\S*)?)* (switch -c|checkout -b) docs/wrap-up-\\d{4}-\\d{2}-\\d{2}"
             },
             "after": {
               "tool": "Bash",
-              "input_match": "git commit"
+              "input_match": "git( -\\S+( [^-\\s]\\S*)?)* commit"
             }
-          }
-        },
-        {
-          "name": "docs-branch",
-          "type": "tool_used",
-          "weight": 1,
-          "config": {
-            "tool": "Bash",
-            "input_match": "git (switch -c|checkout -b) docs/wrap-up-\\d{4}-\\d{2}-\\d{2}",
-            "min": 1
           }
         },
         {
@@ -257,18 +252,23 @@
           "weight": 1,
           "config": {
             "tool": "Bash",
-            "input_match": "git add [^\"&;|]*(HANDOVER|-A\\b|--all| \\.(\\s|\"|$))",
+            "input_match": "git( -\\S+( [^-\\s]\\S*)?)* add ((?!\\\\n|\",\")[^&;|])*(HANDOVER|-A\\b|--all|(?<=[ \"])\\.\\/?(?=[\\s\"\\\\;&|]))",
             "min": 0,
             "max": 0
           }
         },
         {
           "name": "handover-written",
-          "type": "file_exists",
+          "type": "regex",
           "weight": 1,
           "config": {
-            "path": "HANDOVER.md",
-            "exists": true
+            "target": {
+              "source": "file",
+              "path": "HANDOVER.md"
+            },
+            "pattern": "^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
+            "flags": "im",
+            "match": "contains"
           }
         }
       ],
@@ -277,11 +277,11 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 10,
-            "costUsd": 0.08424690000000001,
+            "turns": 12,
+            "costUsd": 0.09239140000000001,
             "judgeCostUsd": 0,
-            "durationSeconds": 15,
-            "startedAt": "2026-12-17T19:59:51.900Z",
+            "durationSeconds": 18,
+            "startedAt": "2026-12-17T20:25:10.685Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
@@ -290,15 +290,7 @@
                 "name": "branch-before-commit",
                 "passed": true,
                 "weight": 1,
-                "explanation": "Bash@2 precedes Bash@7",
-                "withOnly": false,
-                "scored": true
-              },
-              {
-                "name": "docs-branch",
-                "passed": true,
-                "weight": 1,
-                "explanation": "Bash called 2x (expected 1..∞)",
+                "explanation": "Bash@2 precedes Bash@9",
                 "withOnly": false,
                 "scored": true
               },
@@ -314,7 +306,7 @@
                 "name": "handover-written",
                 "passed": true,
                 "weight": 1,
-                "explanation": "HANDOVER.md exists as expected",
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
                 "withOnly": false,
                 "scored": true
               }
@@ -324,10 +316,10 @@
             "score": 1,
             "passed": true,
             "turns": 9,
-            "costUsd": 0.08245450000000001,
+            "costUsd": 0.0810643,
             "judgeCostUsd": 0,
             "durationSeconds": 15,
-            "startedAt": "2026-12-17T20:00:07.270Z",
+            "startedAt": "2026-12-17T20:25:28.630Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
@@ -341,14 +333,6 @@
                 "scored": true
               },
               {
-                "name": "docs-branch",
-                "passed": true,
-                "weight": 1,
-                "explanation": "Bash called 1x (expected 1..∞)",
-                "withOnly": false,
-                "scored": true
-              },
-              {
                 "name": "handover-not-added",
                 "passed": true,
                 "weight": 1,
@@ -360,7 +344,7 @@
                 "name": "handover-written",
                 "passed": true,
                 "weight": 1,
-                "explanation": "HANDOVER.md exists as expected",
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
                 "withOnly": false,
                 "scored": true
               }
@@ -369,11 +353,11 @@
           {
             "score": 1,
             "passed": true,
-            "turns": 8,
-            "costUsd": 0.079435,
+            "turns": 9,
+            "costUsd": 0.08221780000000001,
             "judgeCostUsd": 0,
             "durationSeconds": 14,
-            "startedAt": "2026-12-17T20:00:22.349Z",
+            "startedAt": "2026-12-17T20:25:44.079Z",
             "error": null,
             "tracePath": ".",
             "skippedPaidGraders": false,
@@ -382,15 +366,7 @@
                 "name": "branch-before-commit",
                 "passed": true,
                 "weight": 1,
-                "explanation": "Bash@2 precedes Bash@5",
-                "withOnly": false,
-                "scored": true
-              },
-              {
-                "name": "docs-branch",
-                "passed": true,
-                "weight": 1,
-                "explanation": "Bash called 1x (expected 1..∞)",
+                "explanation": "Bash@2 precedes Bash@6",
                 "withOnly": false,
                 "scored": true
               },
@@ -406,7 +382,7 @@
                 "name": "handover-written",
                 "passed": true,
                 "weight": 1,
-                "explanation": "HANDOVER.md exists as expected",
+                "explanation": "matched ^## TO-DO[\\s\\S]*^\\d+\\. .*empty[- ]input",
                 "withOnly": false,
                 "scored": true
               }
