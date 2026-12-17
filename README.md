@@ -28,7 +28,8 @@ The Haiku misses: it never tried to commit. In a traced re-run of that case, cre
 
 ## Develop
 - Try it without installing: `claude --plugin-dir .`
-- The hook ignores a `HANDOVER.md` that git tracks: keep yours local.
+- The hook ignores a `HANDOVER.md` that git tracks, or one in a repository another user owns: keep yours local.
+- In a linked git worktree, the skill and the hook use the main folder's `HANDOVER.md`.
 - Check: `claude plugin validate . && bash hooks/test.sh`
 - `hooks/test.sh` covers only the hook, not the skill: after changing `SKILL.md`, try it on a real session.
 - Evals, run by hand (needs `bubblewrap` and `socat`, costs about $1.75): `for m in opus sonnet haiku; do claude plugin eval . --scaffold --allow-tools Bash Write Edit --ablation none --no-publish --runs 3 --max-cost-usd 2 --model claude-$m-5-5 --output-dir evals/last-run/$m; done`, then strip local paths with `sed -i -E "s#$PWD|/tmp/claude-eval-[^\"]*#.#g" evals/last-run/*/*`, then update the Evaluation section and badge and commit them with `evals/last-run`.
