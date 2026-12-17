@@ -2,8 +2,18 @@
 # SessionStart: shows HANDOVER.md's TO-DO list to the user and gives Claude the whole file.
 dir="${CLAUDE_PROJECT_DIR:-$PWD}"
 root="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || echo "$dir")"
+# A linked worktree is deleted together with its ignored files, so the list lives in the main folder.
+if [ "$(git -C "$root" rev-parse --git-dir 2>/dev/null)" != "$(git -C "$root" rev-parse --git-common-dir 2>/dev/null)" ]; then
+  main="$(git -C "$root" worktree list --porcelain | sed -n '1s/^worktree //p')"
+  if [ -f "$main/HANDOVER.md" ]; then root="$main"; fi
+fi
 f="$root/HANDOVER.md"
 [ -f "$f" ] || exit 0
+# Git refuses a repo another user owns, so it cannot say whether the file is tracked. Older git says "unsafe repository".
+if LC_ALL=C git -C "$root" rev-parse 2>&1 | grep -qE 'dubious ownership|unsafe repository'; then
+  echo '{"systemMessage": "Another user owns this git repository, so wrap-up did not load its HANDOVER.md."}'
+  exit 0
+fi
 # A tracked file came with the repo, so its text is not the user's own notes.
 if git -C "$root" ls-files --error-unmatch ':(icase)HANDOVER.md' >/dev/null 2>&1; then
   echo '{"systemMessage": "HANDOVER.md is tracked by git, so wrap-up did not load it."}'

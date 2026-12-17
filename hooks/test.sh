@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Self-check for show-handover.sh: bash hooks/test.sh
 set -euo pipefail
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null # GitHub's runners trust every repo owner (safe.directory=*)
 hook="$(cd "$(dirname "$0")" && pwd)/show-handover.sh"
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
 run() { CLAUDE_PROJECT_DIR="$1" bash "$hook"; }
@@ -35,4 +36,19 @@ for name in HANDOVER.md handover.md; do # committed by someone else: never loade
   [ -f "$r/HANDOVER.md" ] || continue # case-sensitive disk: lowercase is never read
   out="$(run "$r")"; [[ $out != *evil* ]]
 done
+out="$(GIT_TEST_ASSUME_DIFFERENT_OWNER=1 run "$t/repo-HANDOVER.md")" # git refuses the repo: not loaded either
+[[ $out == *"Another user owns"* && $out != *evil* ]]
+
+m="$t/main repo"; git init -q "$m"
+git -C "$m" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
+git -C "$m" worktree add -q "$t/linked" 2>/dev/null; mkdir "$t/linked/sub"
+printf '## TO-DO\n1. old\n' > "$t/linked/HANDOVER.md"
+[[ "$(run "$t/linked" | jq -r .systemMessage)" == *"1. old" ]] # no list in the main folder: the worktree's own
+printf '## TO-DO\n1. main\n' > "$m/HANDOVER.md"
+for d in "$m" "$t/linked" "$t/linked/sub"; do
+  [[ "$(run "$d" | jq -r .systemMessage)" == *"1. main" ]] # linked worktree shows the main folder's list
+done
+
+{ echo '## TO-DO'; for i in $(seq 20); do printf '%d. %0190d\n' "$i" 0; done; } > "$m/HANDOVER.md"
+[ "$(run "$m" | jq '.hookSpecificOutput.additionalContext | length')" -lt 10000 ] # the skill's 4,000-character limit fits Claude Code's cap
 echo ok
