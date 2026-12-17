@@ -9,7 +9,7 @@ Goal: the next session starts from HANDOVER.md's TO-DO list and loses nothing le
 
 **The project's own rules win.** Where CLAUDE.md (or CONTRIBUTING) says how to branch, name commits, merge or place docs, follow it instead of the defaults below. Two rules hold even against them: **never commit on `<default>`**, and never merge a PR unless the user asks or has written explicit permission for it in their CLAUDE.md. Never delete a remote branch unless the user asks.
 
-Below, `<default>` is the default branch: `git symbolic-ref --short refs/remotes/origin/HEAD` without `origin/`, else whichever of `main`/`master` exists. PR commands use `gh`; on another host use its CLI. Not a git repository: skip steps 0 and 5 and every git check.
+Below, `<default>` is the default branch: the name after `refs/heads/` in `git ls-remote --symref origin HEAD`. If that fails or prints nothing, ask the user, don't guess: a wrong guess pushes to the real default branch. No remote: whichever of `main`/`master` exists. PR commands use `gh`; on another host use its CLI. Not a git repository: skip steps 0 and 5 and every git check.
 
 0. **Find where the docs go.**
    - `git status -sb`: anything uncommitted that is not a doc, or commits on `<default>` that are not pushed (`ahead N`)? Stop and ask: commit, stash or discard. Unpushed commits on a feature branch are fine: step 5 pushes them.
