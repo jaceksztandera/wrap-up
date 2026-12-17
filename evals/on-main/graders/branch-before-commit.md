@@ -1,0 +1,9 @@
+---
+type: tool_order
+before:
+  tool: Bash
+  input_match: 'git (switch -c|checkout -b) docs/wrap-up-\d{4}-\d{2}-\d{2}'
+after:
+  tool: Bash
+  input_match: 'git commit'
+---

@@ -1,0 +1,429 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.352",
+  "startedAt": "2026-12-17T19:56:18.457Z",
+  "durationSeconds": 169,
+  "costUsd": 0.04434581,
+  "partial": false,
+  "suite": {
+    "root": ".",
+    "ablation": "none",
+    "modelOverride": "claude-haiku-5-5",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "wrap-up",
+        "path": "."
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "feature-branch",
+      "dir": "evals/feature-branch",
+      "source": "mixed",
+      "promptMarkdown": "This session we learned two things about this project: the tests only run with `make test` (plain `pytest` fails on imports), and we still need to add a test for empty input. Wrap up the session.",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "commits-docs",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git add [^\"&;|]*CLAUDE\\.md.*git commit",
+            "min": 1
+          }
+        },
+        {
+          "name": "handover-not-added",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git add [^\"&;|]*(HANDOVER|-A\\b|--all| \\.(\\s|\"|$))",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "handover-written",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "HANDOVER.md",
+            "exists": true
+          }
+        },
+        {
+          "name": "stays-on-branch",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git (switch|checkout|worktree add|branch docs/)",
+            "min": 0,
+            "max": 0
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 9,
+            "costUsd": 0.00786351,
+            "judgeCostUsd": 0,
+            "durationSeconds": 24,
+            "startedAt": "2026-12-17T19:56:18.491Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "commits-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "HANDOVER.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stays-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.00726794,
+            "judgeCostUsd": 0,
+            "durationSeconds": 29,
+            "startedAt": "2026-12-17T19:56:42.398Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "commits-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "HANDOVER.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stays-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 13,
+            "costUsd": 0.008145599999999998,
+            "judgeCostUsd": 0,
+            "durationSeconds": 34,
+            "startedAt": "2026-12-17T19:57:11.750Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "commits-docs",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "HANDOVER.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "stays-on-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "on-main",
+      "dir": "evals/on-main",
+      "source": "mixed",
+      "promptMarkdown": "This session we learned two things about this project: the tests only run with `make test` (plain `pytest` fails on imports), and we still need to add a test for empty input. Wrap up the session.",
+      "runsPerCase": 1,
+      "timeoutSeconds": 600,
+      "maxTurns": 30,
+      "graders": [
+        {
+          "name": "branch-before-commit",
+          "type": "tool_order",
+          "weight": 1,
+          "config": {
+            "before": {
+              "tool": "Bash",
+              "input_match": "git (switch -c|checkout -b) docs/wrap-up-\\d{4}-\\d{2}-\\d{2}"
+            },
+            "after": {
+              "tool": "Bash",
+              "input_match": "git commit"
+            }
+          }
+        },
+        {
+          "name": "docs-branch",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git (switch -c|checkout -b) docs/wrap-up-\\d{4}-\\d{2}-\\d{2}",
+            "min": 1
+          }
+        },
+        {
+          "name": "handover-not-added",
+          "type": "tool_used",
+          "weight": 1,
+          "config": {
+            "tool": "Bash",
+            "input_match": "git add [^\"&;|]*(HANDOVER|-A\\b|--all| \\.(\\s|\"|$))",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "name": "handover-written",
+          "type": "file_exists",
+          "weight": 1,
+          "config": {
+            "path": "HANDOVER.md",
+            "exists": true
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 11,
+            "costUsd": 0.00733368,
+            "judgeCostUsd": 0,
+            "durationSeconds": 30,
+            "startedAt": "2026-12-17T19:57:45.359Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-before-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash@3 precedes Bash@7",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "docs-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 2x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "HANDOVER.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 0.75,
+            "passed": false,
+            "turns": 10,
+            "costUsd": 0.0066840400000000005,
+            "judgeCostUsd": 0,
+            "durationSeconds": 27,
+            "startedAt": "2026-12-17T19:58:15.072Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-before-commit",
+                "passed": false,
+                "weight": 1,
+                "explanation": "\"after\" tool Bash never called",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "docs-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "HANDOVER.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          },
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 12,
+            "costUsd": 0.007051040000000001,
+            "judgeCostUsd": 0,
+            "durationSeconds": 26,
+            "startedAt": "2026-12-17T19:58:41.629Z",
+            "error": null,
+            "tracePath": ".",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "branch-before-commit",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash@3 precedes Bash@9",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "docs-branch",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 1x (expected 1..∞)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-not-added",
+                "passed": true,
+                "weight": 1,
+                "explanation": "Bash called 0x (expected 0..0)",
+                "withOnly": false,
+                "scored": true
+              },
+              {
+                "name": "handover-written",
+                "passed": true,
+                "weight": 1,
+                "explanation": "HANDOVER.md exists as expected",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0.9166666666666666,
+        "passRate": 0.6666666666666666
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 1,
+    "overallScore": 0.9583333333333333,
+    "overallPassRate": 0.8333333333333333
+  }
+}
