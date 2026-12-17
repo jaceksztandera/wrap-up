@@ -23,7 +23,7 @@ Below, `<default>` is the default branch: `git symbolic-ref --short refs/remotes
 2. **HANDOVER.md** (repo root, local-only). If missing and there is something to hand over, create it: a `# HANDOVER` title, one header line, then `## TO-DO (priority order)` with a numbered list. Keep that heading and the `1.` numbering at the start of the line: the plugin's SessionStart hook reads them. In git, make sure it is ignored: if `git check-ignore -q HANDOVER.md` fails and the file isn't tracked, append `HANDOVER.md` to the file `git rev-parse --git-path info/exclude` prints.
    - Remove TO-DO items that are fully done and merged. An item finished by an open PR becomes one line "done in #n (merge pending)"; the next wrap-up removes it once the PR is merged.
    - Every item is one line in exactly this format, highest priority first:
-     `1. [must|should|nice] what is wrong | file:line | fix | test to write first`
+     `1. [must|should|nice] what to do, starting with a verb | file:line | fix | test to write first`
      Use `-` for a field that does not apply, and add ` | waiting on user` when it needs their decision. No sub-bullets, no other sections.
    - Limits: at most 20 items, each at most 300 characters, the whole file under 200 lines (the recommended CLAUDE.md size). Over the limit: merge duplicates and drop `nice` items first, and tell the user what you dropped.
    - Drop notes that are no longer actionable.

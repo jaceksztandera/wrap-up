@@ -9,6 +9,8 @@ A Claude Code plugin that ends a session properly: next steps go to a local, git
 ```
 The SessionStart hook needs `bash` and `jq`.
 
+Auto-update is off by default: turn it on under `/plugin` → Marketplaces → `wrap-up`.
+
 ## Use
 Say "wrap up" or run `/wrap-up:wrap-up` at the end of a session, before its PR is merged. The project's own CLAUDE.md rules override the skill's defaults.
 

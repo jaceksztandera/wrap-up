@@ -8,21 +8,25 @@ run() { CLAUDE_PROJECT_DIR="$1" bash "$hook"; }
 [ -z "$(run "$t")" ] # no HANDOVER.md: silent
 
 printf '# HANDOVER\n\n## TO-DO (priority order)\n\n1. First "quoted"\n   - detail\n2. Second\n\n## Notes\n\n1. Not a to-do\n' > "$t/HANDOVER.md"
-want=$'HANDOVER.md\n1. First "quoted"\n2. Second'
+want=$'HANDOVER: 2 to do\n\nREADY\n  1. First "quoted"\n  2. Second'
 [ "$(run "$t" | jq -r .systemMessage)" = "$want" ] # not a git repo
 run "$t" | jq -e '.hookSpecificOutput.additionalContext | contains("Not a to-do")' >/dev/null
 
 git init -q "$t"; mkdir "$t/sub"
 [ "$(run "$t/sub" | jq -r .systemMessage)" = "$want" ] # started in a subfolder
 
+printf '## TO-DO\n1. [should] Ship it | - | - | - | waiting on user\n2. [must] Fix it | a.sh:1 | do | test\n' > "$t/HANDOVER.md"
+[ "$(run "$t" | jq -r .systemMessage)" = $'HANDOVER: 2 to do\n\nREADY\n! 1. Fix it\n\nWAITING ON YOU\n  2. Ship it' ] # grouped, titles only, numbered as shown
+run "$t" | jq -e '.hookSpecificOutput.additionalContext | contains("  2. Ship it")' >/dev/null
+
 printf '## TO-DO\r\n1. a\r\n' > "$t/HANDOVER.md"
 out="$(run "$t")"
-[ "$(jq -r .systemMessage <<<"$out")" = $'HANDOVER.md\n1. a' ] # Windows line endings
+[ "$(jq -r .systemMessage <<<"$out")" = $'HANDOVER: 1 to do\n\nREADY\n  1. a' ] # Windows line endings
 jq -e '.hookSpecificOutput.additionalContext | contains("\r") | not' <<<"$out" >/dev/null
 
 { echo '## TO-DO'; for i in $(seq 3000); do echo "$i. item text item text item text item text item text"; done; } > "$t/HANDOVER.md"
 msg="$(run "$t" | jq -r .systemMessage)"
-[ "$(grep -c '^[0-9]' <<<"$msg")" = 20 ] # very large list is capped
+[ "$(grep -c '^  [0-9]' <<<"$msg")" = 20 ] # very large list is capped
 grep -q '2980 more' <<<"$msg"
 
 for name in HANDOVER.md handover.md; do # committed by someone else: never loaded

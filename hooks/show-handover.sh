@@ -13,12 +13,30 @@ if ! command -v jq >/dev/null; then
   echo '{"systemMessage": "HANDOVER.md exists, but the wrap-up plugin needs jq to show it."}'
   exit 0
 fi
+# Display only: titles grouped by who acts, "!" for must. Numbered in the order shown; Claude gets the same list.
 todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -E '^[0-9]+\.' |
-  awk 'NR <= 20 { print substr($0, 1, 300) } END { if (NR > 20) print "(" NR - 20 " more in HANDOVER.md)" }')"
+  awk '
+    NR <= 20 {
+      sub(/^[0-9]+\.[ \t]*/, "")
+      wait = /\|[ \t]*waiting on user[ \t]*$/
+      must = sub(/^\[must\][ \t]*/, "")
+      sub(/^\[(should|nice)\][ \t]*/, "")
+      sub(/[ \t]+\|.*/, "")
+      item = substr($0, 1, 300)
+      if (wait) { w[++nw] = item; wm[nw] = must } else { r[++nr] = item; rm[nr] = must }
+    }
+    END {
+      printf "HANDOVER: %d to do\n", NR
+      if (nr) printf "\nREADY\n"
+      for (i = 1; i <= nr; i++) printf "%s%d. %s\n", (rm[i] ? "! " : "  "), i, r[i]
+      if (nw) printf "\nWAITING ON YOU\n"
+      for (i = 1; i <= nw; i++) printf "%s%d. %s\n", (wm[i] ? "! " : "  "), nr + i, w[i]
+      if (NR > 20) printf "(%d more in HANDOVER.md)\n", NR - 20
+    }')"
 jq -n --arg todo "$todo" --rawfile full "$f" '{
-  systemMessage: ("HANDOVER.md\n" + $todo),
+  systemMessage: $todo,
   hookSpecificOutput: {
     hookEventName: "SessionStart",
-    additionalContext: ("HANDOVER.md (local next-session notes). Its TO-DO list was shown to the user at start. When the user mentions HANDOVER or asks for next steps, print every TO-DO item in full (not a summary, not only the next one). Full file:\n" + ($full | gsub("\r"; "")))
+    additionalContext: ("HANDOVER.md (local next-session notes). Its TO-DO list was shown to the user at start as below; a number the user gives refers to this list, not to the file. When the user mentions HANDOVER or asks for next steps, print every TO-DO item in full (not a summary, not only the next one). Shown list:\n" + $todo + "\n\nFull file:\n" + ($full | gsub("\r"; "")))
   }
 }'
