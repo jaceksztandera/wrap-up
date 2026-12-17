@@ -14,4 +14,6 @@ Say "wrap up" or run `/wrap-up:wrap-up` at the end of a session, before its PR i
 
 ## Develop
 - Try it without installing: `claude --plugin-dir .`
+- The hook ignores a `HANDOVER.md` that git tracks: keep yours local.
 - Check: `claude plugin validate . && bash hooks/test.sh`
+- Leave `version` out of `.claude-plugin/plugin.json`: users then get every commit on `main`; setting it pins them until it is bumped.
