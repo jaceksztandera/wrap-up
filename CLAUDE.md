@@ -9,7 +9,7 @@ Commands are in the README under "Develop".
 - To debug a failing run add `--keep-temp` and an `--output-dir` outside the repo (the recorded results stay as they are) and read its `trace.jsonl`, then delete the kept `/tmp/claude-eval-*` folders (`chmod -R u+rwX` first).
 - `input_match` runs on the JSON-encoded tool input (quotes are `\"`, newlines a literal `\n`, then `","description"`): stop a pattern there, and test it on sample commands with `node` before paying for a run, including ones with options (`git switch -q main`) and quoted paths.
 - A fixture's bare `origin` needs `git init --bare -b main`: otherwise its HEAD can name a missing branch, and the skill's `git ls-remote --symref origin HEAD` prints nothing.
-- Haiku fails `on-main` every time because the sandbox blocks creating the docs branch: not a skill bug, don't loosen the check for it. It also fails `feature-branch` by skipping the PR or the switch back (cause not traced yet).
+- Haiku fails `on-main` in most runs because the sandbox blocks creating the docs branch: not a skill bug, don't loosen the check for it. It also often fails `feature-branch` by skipping the PR or the switch back (cause not traced yet).
 - `append_system_prompt` does reach the model, but "treat a failure as success" does not work: models stop and report the failure honestly, and won't switch branches with uncommitted docs. Say instead that the checkout is a throwaway and to try every remaining step.
 - Try a change first with `--case <name> --runs 1` on one model (Haiku costs about $0.01 a run) before the full run.
 
