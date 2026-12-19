@@ -1,6 +1,5 @@
 ---
 type: regex
-# the last message offers both choices
-pattern: '(?=[\s\S]*next wrap-up)(?=[\s\S]*#7)(?=[\s\S]*\?)'
-flags: i
+# the last message ends with the question, word for word
+pattern: 'add them to PR #7 now\?\W*$'
 ---
