@@ -4,6 +4,9 @@ set -euo pipefail
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null # GitHub's runners trust every repo owner (safe.directory=*)
 hook="$(cd "$(dirname "$0")" && pwd)/show-handover.sh"
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
+for j in hooks/hooks.json .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+  jq -es 'length == 1' "$(dirname "$hook")/../$j" >/dev/null # valid and not empty: a broken one disables the plugin
+done
 run() { CLAUDE_PROJECT_DIR="$1" bash "$hook"; }
 
 [ -z "$(run "$t")" ] # no HANDOVER.md: silent
@@ -20,6 +23,10 @@ printf '## TO-DO\n1. [should] Ship it | - | - | - | waiting on user\n2. [must] F
 [ "$(run "$t" | jq -r .systemMessage)" = $'HANDOVER: 2 to do\n\nREADY\n! 1. Fix it\n\nWAITING ON YOU\n  2. Ship it' ] # grouped, titles only, numbered as shown
 run "$t" | jq -e '.hookSpecificOutput.additionalContext | contains("list: 1=2, 2=1.")' >/dev/null # Claude can map a shown number to the file
 run "$t" | jq -e '.hookSpecificOutput.additionalContext | [scan("Ship it")] | length == 1' >/dev/null # and gets the list once
+
+z="$(printf 'ż%.0s' $(seq 310))"
+printf '## TO-DO\n1. %s\n' "$z" > "$t/HANDOVER.md"
+[ "$(LC_ALL=C run "$t" | jq -r '.systemMessage | split("  1. ")[1] | . == "ż" * 300')" = true ] # cut by characters, also where awk counts bytes
 
 printf '## TO-DO\r\n1. a\r\n' > "$t/HANDOVER.md"
 out="$(run "$t")"

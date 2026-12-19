@@ -38,6 +38,6 @@ The checks read the real commits, pushes and branch switches from git's logs. PR
 - The hook ignores a `HANDOVER.md` that git tracks, or one in a repository another user owns: keep yours local.
 - In a linked git worktree, the skill and the hook use the main folder's `HANDOVER.md`.
 - Check: `claude plugin validate . && bash hooks/test.sh`
-- `hooks/test.sh` covers only the hook. After changing `SKILL.md`, run every case once on Haiku (9 runs, about $0.08; needs `bubblewrap` and `socat`): `evals/run.sh --ablation none --runs 1 -j 4 --model claude-haiku-5-5`
+- `hooks/test.sh` covers only the hook and the plugin's JSON files. After changing `SKILL.md`, run every case once on Haiku (9 runs, about $0.08; needs `bubblewrap` and `socat`): `evals/run.sh --ablation none --runs 1 -j 4 --model claude-haiku-5-5`
 - After changing a risky git step, also run its case 3 times on the model you use: `evals/run.sh --ablation none --runs 3 --case <name> --model claude-opus-5-5` (about $0.75; Sonnet about $0.30)
 - Leave `version` out of `.claude-plugin/plugin.json`: users then get every commit on `main`; setting it pins them until it is bumped.
