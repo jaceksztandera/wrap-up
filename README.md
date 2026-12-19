@@ -34,5 +34,5 @@ The misses: without a remote, Opus tried to push anyway in two runs (there is no
 - In a linked git worktree, the skill and the hook use the main folder's `HANDOVER.md`.
 - Check: `claude plugin validate . && bash hooks/test.sh`
 - `hooks/test.sh` covers only the hook, not the skill: after changing `SKILL.md`, try it on a real session.
-- Evals, run by hand (needs `bubblewrap` and `socat`, costs about $4): `for m in opus sonnet haiku; do claude plugin eval . --scaffold --allow-tools Bash Write Edit --ablation none --no-publish --runs 3 --max-cost-usd 5 --model claude-$m-5-5 --output-dir evals/last-run/$m; done`, then strip local paths with `sed -i -E "s#$PWD|/tmp/claude-eval-[^\"]*#.#g" evals/last-run/*/*`, then update the Evaluation section and badge and commit them with `evals/last-run`.
+- Evals, run by hand (needs `bubblewrap` and `socat`, costs about $4): `for m in opus sonnet haiku; do evals/run.sh --ablation none --runs 3 -j 4 --max-cost-usd 10 --model claude-$m-5-5 --output-dir evals/last-run/$m; done`, then strip local paths with `sed -i -E "s#$PWD|$HOME/.cache/wrap-up-eval/claude-eval-[^\"]*#.#g" evals/last-run/*/*`, then update the Evaluation section and badge and commit them with `evals/last-run`.
 - Leave `version` out of `.claude-plugin/plugin.json`: users then get every commit on `main`; setting it pins them until it is bumped.
