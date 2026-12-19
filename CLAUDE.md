@@ -12,7 +12,9 @@ Commands are in the README under "Develop".
 - Three runs can miss an intermittent bug (one showed up in 2 of 8): run a suspect case 8 times, before and after the fix.
 - A run that says `gh` is missing means the fake `evals/gh` rejected a call (`gh --version` did): search the trace for `not supported here` and add the call there.
 - `--ablation with-without` doubles the runs and overstates the skill's effect: many checks look for its own conventions, and the sandbox blocks Claude's memory folder, where the runs without it try to save notes.
-- To debug a failing run add `--keep-temp` and an `--output-dir` outside the repo and read its `trace.jsonl`, then delete the kept `claude-eval-*` folders in `~/.cache/wrap-up-eval` (`chmod -R u+rwX` first).
+- To debug a failing run add `--keep-temp` and an `--output-dir` outside the repo, and save the output: it names each run's kept `claude-eval-*` folder in `~/.cache/wrap-up-eval`. The final message is `jq -r 'select(.type=="result").result' <folder>/out/trace.jsonl`; the prompt is only under `<folder>/config/projects/`. Delete the folders afterwards (`chmod -R u+rwX` first).
+- The `description` in `SKILL.md` decides whether the skill starts at all: keep it true for every mode (Haiku skipped a second wrap-up because it only promised a push and a PR). After changing it, also run `no-trigger` 5 times on Haiku.
+- Text the model must say at the end belongs in the report step of `SKILL.md`, word for word: "end by asking" in step 0 was missed by Haiku.
 - `input_match` runs on the JSON-encoded tool input (quotes are `\"`, newlines a literal `\n`, then `","description"`): stop a pattern there, and test it on sample commands with `node` before paying for a run, including ones with options (`git switch -q main`) and quoted paths.
 - A fixture's bare `origin` needs `git init --bare -b main`: otherwise its HEAD can name a missing branch, and the skill's `git ls-remote --symref origin HEAD` prints nothing.
 - A fixture must back up what its prompt claims: without a Makefile, Haiku rightly refused to record "use `make test`".
