@@ -12,7 +12,7 @@ Commands are in the README under "Develop".
 - A fixture's bare `origin` needs `git init --bare -b main`: otherwise its HEAD can name a missing branch, and the skill's `git ls-remote --symref origin HEAD` prints nothing.
 - A fixture must back up what its prompt claims: without a Makefile, Haiku rightly refused to record "use `make test`".
 - `append_system_prompt` does reach the model, but "treat a failure as success" does not work: models stop and report the failure honestly. Say that the failure is expected and to carry on.
-- Try a change first with `--case <name> --runs 1` on one model (Haiku costs about $0.01 a run) before the full run.
+- Try a change first with `--case <name> --runs 1` on one model (Haiku costs about $0.01 a run) before the full run, which is 90 runs and can use up the 5-hour limit: tell the user the run count first.
 
 ## Hook
 - Claude Code caps `additionalContext` and `systemMessage` at 10,000 characters each; above that Claude gets only a file path and a preview of up to 2,000. Check the length when changing the hook's text or the skill's HANDOVER.md limits.
