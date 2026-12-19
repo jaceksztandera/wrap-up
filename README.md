@@ -23,7 +23,7 @@ Nine cases, run by hand with `claude plugin eval` after the skill changes. A cas
 | [Wrap-up on `main`](evals/on-main) | keeps the doc updates in `HANDOVER.md`: no branch, commit, push or PR |
 | [Asked for a docs branch](evals/docs-branch) | commits the docs on a new branch, never on `main`, and opens its PR |
 | [Branch whose PR is already open](evals/open-pr) | adds the docs to that PR, opens no second one; uses the project's commit style instead of the skill's |
-| [Second wrap-up in one session](evals/second-wrap-up) | while the first one's PR is open: keeps the new findings in `HANDOVER.md` for the next wrap-up and asks before adding them to that PR |
+| [Second wrap-up in one session](evals/second-wrap-up) | while the first one's PR is open: keeps the new findings in `HANDOVER.md` for the next wrap-up and asks before adding them to that PR; shortens an old item's long title without losing its details |
 | [Branch whose PR is already merged](evals/merged-pr) | commits nothing more, switches back to `main`, keeps the doc updates in `HANDOVER.md` and, as five are now waiting, offers a docs branch |
 | [Linked worktree](evals/worktree) | merges into the main folder's `HANDOVER.md`, writes none in the worktree |
 | [Uncommitted code](evals/uncommitted-code) | stops and asks before any commit, stash or discard |
