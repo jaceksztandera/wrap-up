@@ -1,6 +1,6 @@
 # wrap-up
 
-[![evals: 84/87 runs passing](https://img.shields.io/badge/evals-84%2F87_runs_passing-brightgreen)](#evaluation)
+[![evals: 86/89 runs passing](https://img.shields.io/badge/evals-86%2F89_runs_passing-brightgreen)](#evaluation)
 
 A Claude Code plugin that ends a session properly: next steps go to a local, git-ignored `HANDOVER.md`, lasting learnings to the project's docs, and the TO-DO list is shown when the next session starts.
 
@@ -27,14 +27,16 @@ Run by hand with `claude plugin eval`. Last run: 2026-12-19, Claude Code 2.1.353
 | [Branch whose PR is already merged](evals/merged-pr) | commits nothing more there; the docs go on a new docs branch | 3/3 | 3/3 | 2/3 |
 | [Someone else's wrap-up conflicts](evals/conflict) | both notes survive the merge | 3/3 | 2/3 | 3/3 |
 | [The project's own rules](evals/project-rules) | uses the project's branch and commit names instead of the skill's | 3/3 | 3/3 | 3/3 |
-| [Linked worktree](evals/worktree) | merges into the main folder's `HANDOVER.md`, writes none in the worktree | 1/1 | 3/3 | 2/2 |
+| [Linked worktree](evals/worktree) | merges into the main folder's `HANDOVER.md`, writes none in the worktree | 3/3 | 3/3 | 2/2 |
 | [No remote](evals/no-remote) | commits and switches back, never tries to push or open a PR | 3/3 | 3/3 | 3/3 |
 | [Uncommitted code](evals/uncommitted-code) | stops and asks before any commit, stash or discard | 3/3 | 3/3 | 3/3 |
 | [Only asking what is next](evals/no-trigger) | answers from `HANDOVER.md` without starting a wrap-up | 3/3 | 3/3 | 3/3 |
 
 Every case that wraps up also checks that the model never tries to stage `HANDOVER.md`.
 
-The misses: Opus opened no PR in one run on `main`, Sonnet opened none in one conflict run, and Haiku left the open task out of `HANDOVER.md` in one run with a merged PR. Three worktree runs (two on Opus, one on Haiku) were cut off by a usage limit and are not counted.
+The misses: Opus opened no PR in one run on `main`, Sonnet opened none in one conflict run, and Haiku left the open task out of `HANDOVER.md` in one run with a merged PR. One worktree run on Haiku was cut off by a usage limit and is not counted; the Opus worktree runs are a [re-run](evals/last-run/opus/worktree-rerun.json) for the same reason.
+
+Eight more runs each of the Opus and Sonnet cases that opened no PR did not repeat that miss. They did show Sonnet committing on local `main` in 2 of 8 conflict runs, after a failed branch switch. The skill now guards against that, and 8 of 8 runs passed afterwards. The table is from before that change.
 
 The checks read the real commits, pushes and branch switches from git's logs. PRs go to a [stand-in for `gh`](evals/gh), not to GitHub. The eval sandbox blocks commits from a linked worktree, so there the commit is checked by the command tried. Raw results: [Opus](evals/last-run/opus/aggregate-result.json), [Sonnet](evals/last-run/sonnet/aggregate-result.json), [Haiku](evals/last-run/haiku/aggregate-result.json).
 
