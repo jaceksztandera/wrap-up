@@ -16,6 +16,8 @@ Commands are in the README under "Develop".
 - The `description` in `SKILL.md` decides whether the skill starts at all: keep it true for every mode (Haiku skipped a second wrap-up because it only promised a push and a PR). After changing it, also run `no-trigger` 5 times on Haiku.
 - Text the model must say at the end belongs in the report step of `SKILL.md`, word for word: "end by asking" in step 0 was missed by Haiku. Likewise a rule's exceptions go in its opening condition: one at the end of a bullet whose first words didn't match was skipped in 3 of 4 runs.
 - To check an edge case without adding it to the suite, copy a case to `evals-probe/`, run `evals/run.sh --eval-dir evals-probe --case <name>` before and after the fix, then delete the folder.
+- Take the "before" runs before editing `SKILL.md`: a copy of the repo elsewhere is refused as an untrusted plugin.
+- A probe that ends at the skill's question does not test what happens after a yes (untracking HANDOVER.md erased notes, 8 passing runs missed it): add a case whose prompt already gives the answer, and try risky git steps in a throwaway repo.
 - `input_match` runs on the JSON-encoded tool input (quotes are `\"`, newlines a literal `\n`, then `","description"`): stop a pattern there, and test it on sample commands with `node` before paying for a run, including ones with options (`git switch -q main`) and quoted paths.
 - A fixture's bare `origin` needs `git init --bare -b main`: otherwise its HEAD can name a missing branch, and the skill's `git ls-remote --symref origin HEAD` prints nothing.
 - A fixture must back up what its prompt claims: without a Makefile, Haiku rightly refused to record "use `make test`".
@@ -25,6 +27,10 @@ Commands are in the README under "Develop".
 ## Hook
 - Claude Code caps `additionalContext` and `systemMessage` at 10,000 characters each; above that Claude gets only a file path and a preview of up to 2,000. Check the length when changing the hook's text or the skill's HANDOVER.md limits.
 - `GIT_TEST_ASSUME_DIFFERENT_OWNER=1` makes git refuse a repo as if another user owned it: use it to test the hook on such a repo. It has no effect where git config sets `safe.directory = *`, as GitHub's runners do: keep `hooks/test.sh` ignoring system and global git config.
+- The hook's `awk` may be `mawk` (Debian/Ubuntu default), which counts bytes: `substr` can cut `ż` in half. `gawk` hides it: test text handling with `LC_ALL=C` or `mawk`, and cut text in `jq`.
+
+## Reviews
+- Whole-repo audits find something new every time (2026-12-19: no must-fix): review diffs instead, and check HANDOVER.md for known findings first.
 
 ## GitHub
 - `gh pr edit` fails here with a "Projects (classic)" error and changes nothing: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>`.

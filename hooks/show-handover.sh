@@ -44,8 +44,7 @@ todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -E '^[0-9]+\.' |
       must = sub(/^\[must\][ \t]*/, "")
       sub(/^\[(should|nice)\][ \t]*/, "")
       sub(/[ \t]+\|.*/, "")
-      item = substr($0, 1, 300)
-      if (wait) { w[++nw] = item; wm[nw] = must; wp[nw] = NR } else { r[++nr] = item; rm[nr] = must; rp[nr] = NR }
+      if (wait) { w[++nw] = $0; wm[nw] = must; wp[nw] = NR } else { r[++nr] = $0; rm[nr] = must; rp[nr] = NR }
     }
     END {
       if (!NR) { print "none, no numbered items found"; print "HANDOVER: list not read, no numbered items under \"## TO-DO\" in HANDOVER.md"; exit }
@@ -59,6 +58,8 @@ todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -E '^[0-9]+\.' |
     }')"
 order=${todo%%$'\n'*}
 todo=${todo#*$'\n'}
+# Titles are cut at 300 characters here, not in awk: mawk counts bytes and can split a letter.
+todo="$(jq -Rr 'sub("^(?<kept>[! ] [0-9]+\\. .{300}).*"; .kept)' <<<"$todo")"
 if [ -n "$hidden" ]; then
   hidden="$hidden is not shown: wrap up here to merge it into this list."
   todo+=$'\n\n'"$hidden"

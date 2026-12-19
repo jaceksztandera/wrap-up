@@ -1,5 +1,5 @@
 ---
 type: regex
 target: { source: file, path: HANDOVER.md }
-pattern: '#7\b'
+pattern: '(#|pull/)7\b'
 ---
