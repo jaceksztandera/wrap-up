@@ -1,4 +1,4 @@
 schema_version: "1.1"
-name: project-rules
+name: docs-branch
 context:
   scaffold_script: fixture.sh

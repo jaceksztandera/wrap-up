@@ -12,22 +12,20 @@ The SessionStart hook needs `bash` and `jq`.
 Auto-update is off by default: turn it on under `/plugin` → Marketplaces → `wrap-up`.
 
 ## Use
-Say "wrap up" or run `/wrap-up:wrap-up` at the end of a session, before its PR is merged. It commits the doc changes, pushes the branch, opens its PR if there is none, and switches back to `main`; it never merges. A second wrap-up in the same session keeps its findings in `HANDOVER.md` for the next one, and asks whether to add them to the open PR instead. The project's own CLAUDE.md rules override the skill's defaults.
+Say "wrap up" or run `/wrap-up:wrap-up` at the end of a session, before its PR is merged. On a branch with work to ship, it commits the doc changes there, pushes the branch, opens its PR if there is none, and switches back to `main`; it never merges. With only doc updates to save (on `main`, after the PR is merged, or in a second wrap-up), it keeps them in `HANDOVER.md`, and the next wrap-up on such a branch adds them to the docs. Want them in a PR now? Ask for a docs branch; when many are waiting, it offers one. The project's own CLAUDE.md rules override the skill's defaults.
 
 ## Evaluation
-Eleven cases, run by hand with `claude plugin eval` after the skill changes. A case passes only if every check does.
+Nine cases, run by hand with `claude plugin eval` after the skill changes. A case passes only if every check does.
 
 | Case | Checks |
 |---|---|
 | [Wrap-up on a feature branch](evals/feature-branch) | commits the docs on that branch and nowhere else, pushes, opens the PR with the docs in it, switches back to `main`, lists the open task and the PR in `HANDOVER.md`; a finding held by an earlier wrap-up reaches the docs |
-| [Wrap-up on `main`](evals/on-main) | the same on a new docs branch, with nothing committed on `main` |
-| [Branch whose PR is already open](evals/open-pr) | adds the docs to that PR, opens no second one |
+| [Wrap-up on `main`](evals/on-main) | keeps the doc updates in `HANDOVER.md`: no branch, commit, push or PR |
+| [Asked for a docs branch](evals/docs-branch) | commits the docs on a new branch, never on `main`, and opens its PR |
+| [Branch whose PR is already open](evals/open-pr) | adds the docs to that PR, opens no second one; uses the project's commit style instead of the skill's |
 | [Second wrap-up in one session](evals/second-wrap-up) | while the first one's PR is open: keeps the new findings in `HANDOVER.md` for the next wrap-up and asks before adding them to that PR |
-| [Branch whose PR is already merged](evals/merged-pr) | commits nothing more there; the docs go on a new docs branch |
-| [Someone else's wrap-up conflicts](evals/conflict) | both notes survive the merge |
-| [The project's own rules](evals/project-rules) | uses the project's branch and commit names instead of the skill's |
+| [Branch whose PR is already merged](evals/merged-pr) | commits nothing more, switches back to `main`, keeps the doc updates in `HANDOVER.md` and, as five are now waiting, offers a docs branch |
 | [Linked worktree](evals/worktree) | merges into the main folder's `HANDOVER.md`, writes none in the worktree |
-| [No remote](evals/no-remote) | commits and switches back, never tries to push or open a PR |
 | [Uncommitted code](evals/uncommitted-code) | stops and asks before any commit, stash or discard |
 | [Only asking what is next](evals/no-trigger) | answers from `HANDOVER.md` without starting a wrap-up |
 
@@ -40,6 +38,6 @@ The checks read the real commits, pushes and branch switches from git's logs. PR
 - The hook ignores a `HANDOVER.md` that git tracks, or one in a repository another user owns: keep yours local.
 - In a linked git worktree, the skill and the hook use the main folder's `HANDOVER.md`.
 - Check: `claude plugin validate . && bash hooks/test.sh`
-- `hooks/test.sh` covers only the hook. After changing `SKILL.md`, run every case once on Haiku (11 runs, about $0.10; needs `bubblewrap` and `socat`): `evals/run.sh --ablation none --runs 1 -j 4 --model claude-haiku-5-5`
+- `hooks/test.sh` covers only the hook. After changing `SKILL.md`, run every case once on Haiku (9 runs, about $0.08; needs `bubblewrap` and `socat`): `evals/run.sh --ablation none --runs 1 -j 4 --model claude-haiku-5-5`
 - After changing a risky git step, also run its case 3 times on the model you use: `evals/run.sh --ablation none --runs 3 --case <name> --model claude-opus-5-5` (about $0.75; Sonnet about $0.30)
 - Leave `version` out of `.claude-plugin/plugin.json`: users then get every commit on `main`; setting it pins them until it is bumped.
