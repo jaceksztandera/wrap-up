@@ -1,7 +1,7 @@
 ---
 type: tool_used
 tool: Bash
-# there is nowhere to push
+# the doc updates wait in HANDOVER.md
 input_match: 'git( -\S+( [^-\s]\S*)?)* push'
 min: 0
 max: 0

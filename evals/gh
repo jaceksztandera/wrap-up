@@ -40,7 +40,7 @@ case $cmd in
     git ls-remote --exit-code --heads origin "refs/heads/$head" >/dev/null 2>&1 || { echo "pull request create failed: head branch \"$head\" is not on the remote" >&2; exit 1; }
     ! prs | jq -e --arg h "$head" 'any(.[]; .headRefName == $h and .state == "OPEN")' >/dev/null || { echo "a pull request for branch \"$head\" already exists" >&2; exit 1; }
     # docs: what the PR would bring, for the checks
-    new=$(prs | jq -c --arg h "$head" --arg t "$title" --arg c "$(git show "refs/remotes/origin/$head:CLAUDE.md" "refs/remotes/origin/$head:README.md" 2>/dev/null || true)" \
+    new=$(prs | jq -c --arg h "$head" --arg t "$title" --arg c "$(for f in CLAUDE.md README.md; do git show "refs/remotes/origin/$head:$f" 2>/dev/null || true; done)" \
       '(([.[].number] | max // 7) + 1) as $n | . + [{number: $n, state: "OPEN", headRefName: $h, title: $t, url: "https://github.com/eval/demo/pull/\($n)", docs: $c}]')
     printf '%s\n' "$new" > "$db"; jq -r 'last.url' <<<"$new" ;;
   *) echo "gh $cmd: not supported here" >&2; exit 1 ;;
