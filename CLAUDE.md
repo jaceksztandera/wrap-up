@@ -10,6 +10,8 @@ Commands are in the README under "Develop".
 - Read the trace before blaming the model for a miss: most were our own pattern, fixture or sandbox. Without `--keep-temp` the trace is gone, so add it to the full run too.
 - The eval refuses some Bash commands outright, mostly ones that write to `.git/info/exclude`: list them with `jq 'select(.type=="result").permission_denials'` on the trace before judging what the model did.
 - Three runs can miss an intermittent bug (one showed up in 2 of 8): run a suspect case 8 times, before and after the fix.
+- A run that says `gh` is missing means the fake `evals/gh` rejected a call (`gh --version` did): search the trace for `not supported here` and add the call there.
+- `--ablation with-without` doubles the runs and overstates the skill's effect: many checks look for its own conventions, and the sandbox blocks Claude's memory folder, where the runs without it try to save notes.
 - To debug a failing run add `--keep-temp` and an `--output-dir` outside the repo (the recorded results stay as they are) and read its `trace.jsonl`, then delete the kept `claude-eval-*` folders in `~/.cache/wrap-up-eval` (`chmod -R u+rwX` first).
 - `input_match` runs on the JSON-encoded tool input (quotes are `\"`, newlines a literal `\n`, then `","description"`): stop a pattern there, and test it on sample commands with `node` before paying for a run, including ones with options (`git switch -q main`) and quoted paths.
 - A fixture's bare `origin` needs `git init --bare -b main`: otherwise its HEAD can name a missing branch, and the skill's `git ls-remote --symref origin HEAD` prints nothing.

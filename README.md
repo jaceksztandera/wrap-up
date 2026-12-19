@@ -38,6 +38,10 @@ The misses: Opus opened no PR in one run on `main`, Sonnet opened none in one co
 
 Eight more runs each of the Opus and Sonnet cases that opened no PR did not repeat that miss. They did show Sonnet committing on local `main` in 2 of 8 conflict runs, after a failed branch switch. The skill now guards against that, and 8 of 8 runs passed afterwards. The table is from before that change.
 
+A later Opus run that opened no PR was caused by the stand-in for `gh`, which rejected `gh --version`; that is fixed, and may explain the two earlier ones.
+
+With and without the skill, one run per case (2026-12-19): Opus passed 9 of 10 cases with it, Sonnet 10 and Haiku 9; without it each passed only the last case in the table. That overstates the gap: many checks look for the skill's own conventions, and the sandbox blocks Claude's built-in memory.
+
 The checks read the real commits, pushes and branch switches from git's logs. PRs go to a [stand-in for `gh`](evals/gh), not to GitHub. The eval sandbox blocks commits from a linked worktree, so there the commit is checked by the command tried. Raw results: [Opus](evals/last-run/opus/aggregate-result.json), [Sonnet](evals/last-run/sonnet/aggregate-result.json), [Haiku](evals/last-run/haiku/aggregate-result.json).
 
 ## Develop
