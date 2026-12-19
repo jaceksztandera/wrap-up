@@ -18,7 +18,8 @@ git init -q "$t"; mkdir "$t/sub"
 
 printf '## TO-DO\n1. [should] Ship it | - | - | - | waiting on user\n2. [must] Fix it | a.sh:1 | do | test\n' > "$t/HANDOVER.md"
 [ "$(run "$t" | jq -r .systemMessage)" = $'HANDOVER: 2 to do\n\nREADY\n! 1. Fix it\n\nWAITING ON YOU\n  2. Ship it' ] # grouped, titles only, numbered as shown
-run "$t" | jq -e '.hookSpecificOutput.additionalContext | contains("  2. Ship it")' >/dev/null
+run "$t" | jq -e '.hookSpecificOutput.additionalContext | contains("list: 1=2, 2=1.")' >/dev/null # Claude can map a shown number to the file
+run "$t" | jq -e '.hookSpecificOutput.additionalContext | [scan("Ship it")] | length == 1' >/dev/null # and gets the list once
 
 printf '## TO-DO\r\n1. a\r\n' > "$t/HANDOVER.md"
 out="$(run "$t")"
@@ -26,7 +27,7 @@ out="$(run "$t")"
 jq -e '.hookSpecificOutput.additionalContext | contains("\r") | not' <<<"$out" >/dev/null
 
 printf '## To-do\n1. a\n' > "$t/HANDOVER.md"
-[[ "$(run "$t" | jq -r .systemMessage)" == *"no numbered items"* ]] # misspelt heading: not "0 to do"
+[[ "$(run "$t" | jq -r .systemMessage)" == "HANDOVER: list not read, no numbered items"* ]] # misspelt heading: not "0 to do"
 
 { echo '## TO-DO'; for i in $(seq 3000); do echo "$i. item text item text item text item text item text"; done; } > "$t/HANDOVER.md"
 msg="$(run "$t" | jq -r .systemMessage)"
@@ -54,6 +55,7 @@ for d in "$m" "$t/linked" "$t/linked/sub"; do
   [[ "$(run "$d" | jq -r .systemMessage)" == *"1. main"* ]] # linked worktree shows the main folder's list
 done
 [[ "$(run "$t/linked/sub" | jq -r .systemMessage)" == *"linked/HANDOVER.md is not shown"* ]] # and names its own hidden one
+run "$t/linked" | jq -e '.hookSpecificOutput.additionalContext | contains("linked/HANDOVER.md is not shown")' >/dev/null # Claude is told too
 [[ "$(run "$m")" != *"not shown"* ]]
 git -C "$t/linked" add HANDOVER.md
 [[ "$(run "$t/linked")" != *"not shown"* ]] # tracked there: came with the repo, so don't suggest merging it

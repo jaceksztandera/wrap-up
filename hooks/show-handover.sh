@@ -34,7 +34,8 @@ if ! command -v jq >/dev/null; then
   echo '{"systemMessage": "HANDOVER.md exists, but the wrap-up plugin needs jq to show it."}'
   exit 0
 fi
-# Display only: titles grouped by who acts, "!" for must. Numbered in the order shown; Claude gets the same list.
+# Display only: titles grouped by who acts, "!" for must. Numbered in the order shown.
+# The first line is for Claude, not shown: each shown number and its position in the file, e.g. 1=2.
 todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -E '^[0-9]+\.' |
   awk '
     NR <= 20 {
@@ -44,22 +45,28 @@ todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -E '^[0-9]+\.' |
       sub(/^\[(should|nice)\][ \t]*/, "")
       sub(/[ \t]+\|.*/, "")
       item = substr($0, 1, 300)
-      if (wait) { w[++nw] = item; wm[nw] = must } else { r[++nr] = item; rm[nr] = must }
+      if (wait) { w[++nw] = item; wm[nw] = must; wp[nw] = NR } else { r[++nr] = item; rm[nr] = must; rp[nr] = NR }
     }
     END {
-      if (!NR) { print "HANDOVER: list not read, no numbered items under \"## TO-DO\" in HANDOVER.md"; exit }
-      printf "HANDOVER: %d to do\n", NR
+      if (!NR) { print "none, no numbered items found"; print "HANDOVER: list not read, no numbered items under \"## TO-DO\" in HANDOVER.md"; exit }
+      for (i = 1; i <= nr + nw; i++) printf "%s%d=%d", (i > 1 ? ", " : ""), i, (i <= nr ? rp[i] : wp[i - nr])
+      printf "\nHANDOVER: %d to do\n", NR
       if (nr) printf "\nREADY\n"
       for (i = 1; i <= nr; i++) printf "%s%d. %s\n", (rm[i] ? "! " : "  "), i, r[i]
       if (nw) printf "\nWAITING ON YOU\n"
       for (i = 1; i <= nw; i++) printf "%s%d. %s\n", (wm[i] ? "! " : "  "), nr + i, w[i]
       if (NR > 20) printf "(%d more in HANDOVER.md)\n", NR - 20
     }')"
-[ -z "$hidden" ] || todo+=$'\n\n'"$hidden is not shown: wrap up here to merge it into this list."
-jq -n --arg todo "$todo" --rawfile full "$f" '{
+order=${todo%%$'\n'*}
+todo=${todo#*$'\n'}
+if [ -n "$hidden" ]; then
+  hidden="$hidden is not shown: wrap up here to merge it into this list."
+  todo+=$'\n\n'"$hidden"
+fi
+jq -n --arg todo "$todo" --arg order "$order" --arg hidden "$hidden" --rawfile full "$f" '{
   systemMessage: $todo,
   hookSpecificOutput: {
     hookEventName: "SessionStart",
-    additionalContext: ("HANDOVER.md (local next-session notes). Its TO-DO list was shown to the user at start as below; a number the user gives refers to this list, not to the file. When the user mentions HANDOVER or asks for next steps, print every TO-DO item in full (not a summary, not only the next one). Shown list:\n" + $todo + "\n\nFull file:\n" + ($full | gsub("\r"; "")))
+    additionalContext: ("HANDOVER.md (local next-session notes). Its TO-DO list was shown to the user at start, renumbered; a number the user gives is a shown number, not the one in the file. Shown number = position in the file TO-DO list: " + $order + ". When the user mentions HANDOVER or asks for next steps, print every TO-DO item in full (not a summary, not only the next one). " + $hidden + "\n\nFull file:\n" + ($full | gsub("\r"; "")))
   }
 }'
