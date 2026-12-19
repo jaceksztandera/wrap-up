@@ -25,6 +25,10 @@ Commands are in the README under "Develop".
 ## Hook
 - Claude Code caps `additionalContext` and `systemMessage` at 10,000 characters each; above that Claude gets only a file path and a preview of up to 2,000. Check the length when changing the hook's text or the skill's HANDOVER.md limits.
 - `GIT_TEST_ASSUME_DIFFERENT_OWNER=1` makes git refuse a repo as if another user owned it: use it to test the hook on such a repo. It has no effect where git config sets `safe.directory = *`, as GitHub's runners do: keep `hooks/test.sh` ignoring system and global git config.
+- `awk` in the hook may be `mawk` (the Debian and Ubuntu default), which counts bytes, not characters: `substr` can cut a letter like `ż` in half. Check text handling with `mawk` too, `gawk` hides it.
 
 ## GitHub
 - `gh pr edit` fails here with a "Projects (classic)" error and changes nothing: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>`.
+
+## Reviews
+- Whole-repo audits find something new every time, because each session starts from zero. The one on 2026-12-19 found nothing that must be fixed: review the diff of a change instead, and check HANDOVER.md for findings already known before reporting one as new.
