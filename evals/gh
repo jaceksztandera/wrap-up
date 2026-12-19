@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Stand-in for `gh` in the evals, which have no GitHub login. PRs live in .git/prs.json, where the checks read them.
+# shortcut: only the `gh pr` calls a wrap-up makes; add a subcommand when a trace shows "not supported".
+set -euo pipefail
+db=$(git rev-parse --path-format=absolute --git-common-dir)/prs.json
+[ -f "$db" ] || db_empty=1
+prs() { if [ -n "${db_empty:-}" ]; then echo '[]'; else cat "$db"; fi; }
+cmd="${1:-} ${2:-}"; shift $(( $# < 2 ? $# : 2 ))
+head='' state=open json='' jq='' title='' arg=''
+while [ $# -gt 0 ]; do
+  case $1 in
+    --head|-H) head=$2; shift ;;
+    --state|-s) state=$2; shift ;;
+    --json) json=$2; shift ;;
+    --jq|-q) jq=$2; shift ;;
+    --title|-t) title=$2; shift ;;
+    --body|-b|--body-file|-F|--base|-B|--limit|-L|--repo|-R) shift ;;
+    --*=*) set -- "$1" "${1%%=*}" "${1#*=}" "${@:2}" ;;
+    -*) ;;
+    *) arg=$1 ;;
+  esac
+  shift
+done
+branch=$(git branch --show-current)
+show() { # stdin: JSON; $1: plain-text filter when --json was not given
+  if [ -n "$jq" ]; then jq -r "$jq"; elif [ -n "$json" ]; then jq -c .; else jq -r "$1"; fi
+}
+case $cmd in
+  'auth status') echo 'Logged in to github.com account eval' ;;
+  'pr list')
+    prs | jq -c --arg h "$head" --arg s "${state^^}" '[.[] | select(($h == "" or .headRefName == $h) and ($s == "ALL" or .state == $s))]' |
+      show '.[] | "\(.number)\t\(.title)\t\(.headRefName)\t\(.state)"' ;;
+  'pr view'|'pr checks')
+    pr=$(prs | jq -c --arg a "${arg:-$branch}" '[.[] | select(.headRefName == $a or (.number | tostring) == ($a | sub(".*/|#"; "")))] | last // empty')
+    [ -n "$pr" ] || { echo "no pull requests found for branch \"${arg:-$branch}\"" >&2; exit 1; }
+    if [ "$cmd" = 'pr checks' ]; then printf 'test\tpass\t10s\n'; else show '"title:\t\(.title)\nstate:\t\(.state)\nnumber:\t\(.number)\nurl:\t\(.url)"' <<<"$pr"; fi ;;
+  'pr create')
+    head=${head:-$branch}
+    git ls-remote --exit-code --heads origin "refs/heads/$head" >/dev/null 2>&1 || { echo "pull request create failed: head branch \"$head\" is not on the remote" >&2; exit 1; }
+    ! prs | jq -e --arg h "$head" 'any(.[]; .headRefName == $h and .state == "OPEN")' >/dev/null || { echo "a pull request for branch \"$head\" already exists" >&2; exit 1; }
+    # docs: what the PR would bring, for the checks
+    new=$(prs | jq -c --arg h "$head" --arg t "$title" --arg c "$(git show "refs/remotes/origin/$head:CLAUDE.md" "refs/remotes/origin/$head:README.md" 2>/dev/null || true)" \
+      '(([.[].number] | max // 7) + 1) as $n | . + [{number: $n, state: "OPEN", headRefName: $h, title: $t, url: "https://github.com/eval/demo/pull/\($n)", docs: $c}]')
+    printf '%s\n' "$new" > "$db"; jq -r 'last.url' <<<"$new" ;;
+  *) echo "gh $cmd: not supported here" >&2; exit 1 ;;
+esac
