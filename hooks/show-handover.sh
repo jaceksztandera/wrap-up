@@ -58,8 +58,8 @@ todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -E '^[0-9]+\.' |
     }')"
 order=${todo%%$'\n'*}
 todo=${todo#*$'\n'}
-# Titles are cut at 300 characters here, not in awk: mawk counts bytes and can split a letter.
-todo="$(jq -Rr 'sub("^(?<kept>[! ] [0-9]+\\. .{300}).*"; .kept)' <<<"$todo")"
+# Titles are cut to 100 characters, one console line, here and not in awk: mawk counts bytes and can split a letter.
+todo="$(jq -Rr 'sub("^(?<kept>[! ] [0-9]+\\. .{99})..+"; .kept + "…")' <<<"$todo")"
 if [ -n "$hidden" ]; then
   hidden="$hidden is not shown: wrap up here to merge it into this list."
   todo+=$'\n\n'"$hidden"

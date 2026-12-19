@@ -26,7 +26,9 @@ run "$t" | jq -e '.hookSpecificOutput.additionalContext | [scan("Ship it")] | le
 
 z="$(printf 'ż%.0s' $(seq 310))"
 printf '## TO-DO\n1. %s\n' "$z" > "$t/HANDOVER.md"
-[ "$(LC_ALL=C run "$t" | jq -r '.systemMessage | split("  1. ")[1] | . == "ż" * 300')" = true ] # cut by characters, also where awk counts bytes
+[ "$(LC_ALL=C run "$t" | jq -r '.systemMessage | split("  1. ")[1] | . == "ż" * 99 + "…"')" = true ] # cut by characters, also where awk counts bytes
+printf '## TO-DO\n1. %s\n' "${z:0:100}" > "$t/HANDOVER.md"
+[ "$(run "$t" | jq -r '.systemMessage | split("  1. ")[1] | . == "ż" * 100')" = true ] # exactly 100 fits: not cut
 
 printf '## TO-DO\r\n1. a\r\n' > "$t/HANDOVER.md"
 out="$(run "$t")"
