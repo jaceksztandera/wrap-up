@@ -36,8 +36,9 @@ if ! command -v jq >/dev/null; then
 fi
 # Display only: titles grouped by who acts, "!" for must. Numbered in the order shown.
 # The first line is for Claude, not shown: each shown number and its position in the file, e.g. 1=2.
-todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -E '^[0-9]+\.' |
-  awk '
+# -a and LC_ALL=C: a badly encoded letter must not hide an item or stop a pattern from matching.
+todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -aE '^[0-9]+\.' |
+  LC_ALL=C awk '
     NR <= 20 {
       sub(/^[0-9]+\.[ \t]*/, "")
       wait = /\|[ \t]*waiting on user[ \t]*$/
@@ -50,9 +51,9 @@ todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -E '^[0-9]+\.' |
       if (!NR) { print "none, no numbered items found"; print "HANDOVER: list not read, no numbered items under \"## TO-DO\" in HANDOVER.md"; exit }
       for (i = 1; i <= nr + nw; i++) printf "%s%d=%d", (i > 1 ? ", " : ""), i, (i <= nr ? rp[i] : wp[i - nr])
       printf "\nHANDOVER: %d to do\n", NR
-      if (nr) printf "\nREADY\n"
+      if (nr) printf "\nNEXT UP\n"
       for (i = 1; i <= nr; i++) printf "%s%d. %s\n", (rm[i] ? "! " : "  "), i, r[i]
-      if (nw) printf "\nWAITING ON YOU\n"
+      if (nw) printf "\nYOUR DECISION\n"
       for (i = 1; i <= nw; i++) printf "%s%d. %s\n", (wm[i] ? "! " : "  "), nr + i, w[i]
       if (NR > 20) printf "(%d more in HANDOVER.md)\n", NR - 20
     }')"

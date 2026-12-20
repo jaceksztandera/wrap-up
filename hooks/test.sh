@@ -12,7 +12,7 @@ run() { CLAUDE_PROJECT_DIR="$1" bash "$hook"; }
 [ -z "$(run "$t")" ] # no HANDOVER.md: silent
 
 printf '# HANDOVER\n\n## TO-DO (priority order)\n\n1. First "quoted"\n   - detail\n2. Second\n\n## Notes\n\n1. Not a to-do\n' > "$t/HANDOVER.md"
-want=$'HANDOVER: 2 to do\n\nREADY\n  1. First "quoted"\n  2. Second'
+want=$'HANDOVER: 2 to do\n\nNEXT UP\n  1. First "quoted"\n  2. Second'
 [ "$(run "$t" | jq -r .systemMessage)" = "$want" ] # not a git repo
 run "$t" | jq -e '.hookSpecificOutput.additionalContext | contains("Not a to-do")' >/dev/null
 
@@ -20,7 +20,7 @@ git init -q "$t"; mkdir "$t/sub"
 [ "$(run "$t/sub" | jq -r .systemMessage)" = "$want" ] # started in a subfolder
 
 printf '## TO-DO\n1. [should] Ship it | - | - | - | waiting on user\n2. [must] Fix it | a.sh:1 | do | test\n' > "$t/HANDOVER.md"
-[ "$(run "$t" | jq -r .systemMessage)" = $'HANDOVER: 2 to do\n\nREADY\n! 1. Fix it\n\nWAITING ON YOU\n  2. Ship it' ] # grouped, titles only, numbered as shown
+[ "$(run "$t" | jq -r .systemMessage)" = $'HANDOVER: 2 to do\n\nNEXT UP\n! 1. Fix it\n\nYOUR DECISION\n  2. Ship it' ] # grouped, titles only, numbered as shown
 run "$t" | jq -e '.hookSpecificOutput.additionalContext | contains("list: 1=2, 2=1.")' >/dev/null # Claude can map a shown number to the file
 run "$t" | jq -e '.hookSpecificOutput.additionalContext | [scan("Ship it")] | length == 1' >/dev/null # and gets the list once
 
@@ -32,8 +32,13 @@ printf '## TO-DO\n1. %s\n' "${z:0:100}" > "$t/HANDOVER.md"
 
 printf '## TO-DO\r\n1. a\r\n' > "$t/HANDOVER.md"
 out="$(run "$t")"
-[ "$(jq -r .systemMessage <<<"$out")" = $'HANDOVER: 1 to do\n\nREADY\n  1. a' ] # Windows line endings
+[ "$(jq -r .systemMessage <<<"$out")" = $'HANDOVER: 1 to do\n\nNEXT UP\n  1. a' ] # Windows line endings
 jq -e '.hookSpecificOutput.additionalContext | contains("\r") | not' <<<"$out" >/dev/null
+
+printf '## TO-DO\n1. a\xff | x\xff | waiting on user\n2. b | y\xff\n' > "$t/HANDOVER.md"
+for l in C C.UTF-8; do
+  [[ "$(LC_ALL=$l run "$t" | jq -r .systemMessage)" == *$'\n  1. b\n\nYOUR DECISION\n  2. a\uFFFD' ]] # badly encoded letters: the item is still shown, cut and grouped
+done
 
 printf '## To-do\n1. a\n' > "$t/HANDOVER.md"
 [[ "$(run "$t" | jq -r .systemMessage)" == "HANDOVER: list not read, no numbered items"* ]] # misspelt heading: not "0 to do"
