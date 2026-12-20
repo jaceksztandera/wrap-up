@@ -18,7 +18,7 @@ Commands are in the README under "Develop".
 - A limit the model must keep (a length, a format) needs a command in `SKILL.md` that prints the violations, to run until it prints nothing: "under 80 characters" as a rule alone left an old long title in 4 of 4 runs, with the command in 0 of 8.
 - `on-main` must start without a HANDOVER.md: it is the only hold-mode case that tests creating one. Put old items in `second-wrap-up`.
 - In a `regex` grader with the `m` flag `^` matches at every line: start a "nowhere in the file" check with `(?<![\s\S])`, or it passes from a later line.
-- To check an edge case without adding it to the suite, copy a case to `evals-probe/`, run `evals/run.sh --eval-dir evals-probe --case <name>` before and after the fix, then delete the folder.
+- To check an edge case without adding it to the suite, copy a case to `evals-probe/`, run `evals/run.sh --eval-dir evals-probe --case <name>` before and after the fix, then delete the folder. Write only the graders the probe needs instead of copying all and removing some, and keep `rm` out of commands that do other work: the user refused such a bundle as too risky.
 - Take the "before" runs before editing `SKILL.md`: a copy of the repo elsewhere is refused as an untrusted plugin.
 - A probe that ends at the skill's question does not test what happens after a yes (untracking HANDOVER.md erased notes, 8 passing runs missed it): add a case whose prompt already gives the answer, and try risky git steps in a throwaway repo.
 - `input_match` runs on the JSON-encoded tool input (quotes are `\"`, newlines a literal `\n`, then `","description"`): stop a pattern there, and test it on sample commands with `node` before paying for a run, including ones with options (`git switch -q main`) and quoted paths.
@@ -30,7 +30,8 @@ Commands are in the README under "Develop".
 ## Hook
 - Claude Code caps `additionalContext` and `systemMessage` at 10,000 characters each; above that Claude gets only a file path and a preview of up to 2,000. Check the length when changing the hook's text or the skill's HANDOVER.md limits.
 - `GIT_TEST_ASSUME_DIFFERENT_OWNER=1` makes git refuse a repo as if another user owned it: use it to test the hook on such a repo. It has no effect where git config sets `safe.directory = *`, as GitHub's runners do: keep `hooks/test.sh` ignoring system and global git config.
-- The hook's `awk` may be `mawk` (Debian/Ubuntu default), which counts bytes: `substr` can cut `ż` in half. `gawk` hides it: test text handling with `LC_ALL=C` or `mawk`, and cut text in `jq`.
+- The hook's `awk` may be `mawk` (Debian/Ubuntu default), which counts bytes: `substr` can cut `ż` in half. `gawk` hides it: test text handling with `LC_ALL=C` or `mawk`, and cut text in `jq`. Badly encoded bytes fail the other way round: in a UTF-8 locale `gawk`'s `.` does not match them and `grep` drops the line, so test those in `C` and `C.UTF-8`.
+- Text the hook shows the user is plain words for them (NEXT UP, YOUR DECISION), not agent states (READY, WAITING ON YOU).
 
 ## Reviews
 - Whole-repo audits find something new every time (2026-12-19: no must-fix): review diffs instead, and check HANDOVER.md for known findings first.
