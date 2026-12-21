@@ -43,4 +43,5 @@ Commands are in the README under "Develop".
 - PR titles start with `feat:` or `fix:` when users should get the change: release-please releases only those (`docs:`, `test:`, `ci:` and `chore:` do not release). The squash commit must carry that title.
 - Never edit `version` in `.claude-plugin/plugin.json` or `.release-please-manifest.json` by hand: the release PR sets both.
 - The repo allows only GitHub's own actions and `googleapis/release-please-action`: allow a new one before the merge (`gh api repos/{owner}/{repo}/actions/permissions/selected-actions`). PR checks do not show the error, and a run that failed at startup can't be rerun.
+- Dependabot bumps the SHA-pinned actions monthly (`ci:` titles, no release). PR checks do not test a `release-please-action` bump or `.github/dependabot.yml`: read the action's release notes before the merge, and check Insights → Dependency graph → Dependabot after a config change.
 - `gh pr edit` fails here with a "Projects (classic)" error and changes nothing: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>`.
