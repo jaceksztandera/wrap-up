@@ -17,6 +17,7 @@ Which evals to run after a change, and the rules for `SKILL.md`, are in the root
 - A "text must not be there" grader matches the whole unwanted item, not one word from it: Opus rightly mentioned the word in a warning and 2 of 3 good runs failed.
 - To check an edge case without adding it to the suite, copy a case to `evals-probe/`, run `evals/run.sh --eval-dir evals-probe --case <name>` before and after the fix, then delete the folder. Write only the graders the probe needs instead of copying all and removing some, and keep `rm` out of commands that do other work: the user refused such a bundle as too risky.
 - A probe that ends at the skill's question does not test what happens after a yes (untracking HANDOVER.md erased notes, 8 passing runs missed it): add a case whose prompt already gives the answer, and try risky git steps in a throwaway repo.
+- Models write files with the `Write` tool or with Bash (`cat >`, `tee`): a "must not write this file" check needs a grader for each.
 - `input_match` runs on the JSON-encoded tool input (quotes are `\"`, newlines a literal `\n`, then `","description"`): stop a pattern there, and test it on sample commands with `node` before paying for a run, including ones with options (`git switch -q main`) and quoted paths.
 - A fixture's bare `origin` needs `git init --bare -b main`: otherwise its HEAD can name a missing branch, and the skill's `git ls-remote --symref origin HEAD` prints nothing.
 - A fixture must back up what its prompt claims: without a Makefile, Haiku rightly refused to record "use `make test`".
