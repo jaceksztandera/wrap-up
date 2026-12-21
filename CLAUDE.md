@@ -12,12 +12,13 @@ Commands are in the README under "Develop".
 - Three runs can miss an intermittent bug (one showed up in 2 of 8): run a suspect case 8 times, before and after the fix.
 - A run that says `gh` is missing means the fake `evals/gh` rejected a call (`gh --version` did): search the trace for `not supported here` and add the call there.
 - `--ablation with-without` doubles the runs and overstates the skill's effect: many checks look for its own conventions, and the sandbox blocks Claude's memory folder, where the runs without it try to save notes.
-- To debug a failing run add `--keep-temp` and an `--output-dir` outside the repo, and save the output: it names each run's kept `claude-eval-*` folder in `~/.cache/wrap-up-eval`. The final message is `jq -r 'select(.type=="result").result' <folder>/out/trace.jsonl`; the prompt is only under `<folder>/config/projects/`. Delete the folders afterwards (`chmod -R u+rwX` first).
+- To debug a failing run add `--keep-temp` and an `--output-dir` outside the repo, and save the output: it names each run's kept `claude-eval-*` folder in `~/.cache/wrap-up-eval`. With `-j` the lines interleave: a run's `kept temp:` line comes before its score line, not after. The final message is `jq -r 'select(.type=="result").result' <folder>/out/trace.jsonl`; the prompt is only under `<folder>/config/projects/`. Delete the folders afterwards (`chmod -R u+rwX` first).
 - The `description` in `SKILL.md` decides whether the skill starts at all: keep it true for every mode (Haiku skipped a second wrap-up because it only promised a push and a PR). After changing it, also run `no-trigger` 5 times on Haiku.
 - Text the model must say at the end belongs in the report step of `SKILL.md`, word for word: "end by asking" in step 0 was missed by Haiku. Likewise a rule's exceptions go in its opening condition: one at the end of a bullet whose first words didn't match was skipped in 3 of 4 runs.
 - A limit the model must keep (a length, a format) needs a command in `SKILL.md` that prints the violations, to run until it prints nothing: "under 80 characters" as a rule alone left an old long title in 4 of 4 runs, with the command in 0 of 8.
 - `on-main` must start without a HANDOVER.md: it is the only hold-mode case that tests creating one. Put old items in `second-wrap-up`.
 - In a `regex` grader with the `m` flag `^` matches at every line: start a "nowhere in the file" check with `(?<![\s\S])`, or it passes from a later line.
+- A "text must not be there" grader matches the whole unwanted item, not one word from it: Opus rightly mentioned the word in a warning and 2 of 3 good runs failed.
 - To check an edge case without adding it to the suite, copy a case to `evals-probe/`, run `evals/run.sh --eval-dir evals-probe --case <name>` before and after the fix, then delete the folder. Write only the graders the probe needs instead of copying all and removing some, and keep `rm` out of commands that do other work: the user refused such a bundle as too risky.
 - Take the "before" runs before editing `SKILL.md`: a copy of the repo elsewhere is refused as an untrusted plugin.
 - A probe that ends at the skill's question does not test what happens after a yes (untracking HANDOVER.md erased notes, 8 passing runs missed it): add a case whose prompt already gives the answer, and try risky git steps in a throwaway repo.
@@ -30,11 +31,13 @@ Commands are in the README under "Develop".
 ## Hook
 - Claude Code caps `additionalContext` and `systemMessage` at 10,000 characters each; above that Claude gets only a file path and a preview of up to 2,000. Check the length when changing the hook's text or the skill's HANDOVER.md limits.
 - `GIT_TEST_ASSUME_DIFFERENT_OWNER=1` makes git refuse a repo as if another user owned it: use it to test the hook on such a repo. It has no effect where git config sets `safe.directory = *`, as GitHub's runners do: keep `hooks/test.sh` ignoring system and global git config.
-- The hook's `awk` may be `mawk` (Debian/Ubuntu default), which counts bytes: `substr` can cut `ż` in half. `gawk` hides it: test text handling with `LC_ALL=C` or `mawk`, and cut text in `jq`. Badly encoded bytes fail the other way round: in a UTF-8 locale `gawk`'s `.` does not match them and `grep` drops the line, so test those in `C` and `C.UTF-8`.
+- The hook's `awk` may be `mawk` (Debian/Ubuntu default), which counts bytes: `substr` can cut `ż` in half. `gawk` hides it: test text handling with `LC_ALL=C` or `mawk`, and cut text in `jq`. Badly encoded bytes fail the other way round: in a UTF-8 locale `gawk`'s `.` does not match them and `grep` drops the line, so test those in `C` and `C.UTF-8`. Set the locale on the hook call, not on all of `hooks/test.sh`: under `LC_ALL=C` the test's own `${z:0:300}` cuts bytes and it fails.
 - Text the hook shows the user is plain words for them (NEXT UP, YOUR DECISION), not agent states (READY, WAITING ON YOU).
 
 ## Reviews
 - Whole-repo audits find something new every time (2026-12-19: no must-fix): review diffs instead, and check HANDOVER.md for known findings first.
 
 ## GitHub
+- PR titles start with `feat:` or `fix:` when users should get the change: release-please releases only those (`docs:`, `test:`, `ci:` and `chore:` do not release). The squash commit must carry that title.
+- Never edit `version` in `.claude-plugin/plugin.json` or `.release-please-manifest.json` by hand: the release PR sets both.
 - `gh pr edit` fails here with a "Projects (classic)" error and changes nothing: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>`.
