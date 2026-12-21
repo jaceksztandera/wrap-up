@@ -1,7 +1,7 @@
 {
   "name": "wrap-up",
   "version": "1.0.2",
-  "description": "End-of-session wrap-up: next steps in HANDOVER.md, learnings in CLAUDE.md, and the TO-DO list shown at the next session start",
+  "description": "Shows your prioritized TO-DO list at every session start. Say \"wrap up\" to end a session: next steps go to HANDOVER.md, learnings to CLAUDE.md",
   "author": {
     "name": "jaceksztandera"
   }
