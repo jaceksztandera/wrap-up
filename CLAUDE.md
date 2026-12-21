@@ -5,12 +5,12 @@ Commands are in the README under "Develop".
 ## SKILL.md and evals
 - Before running, grading or editing evals, read `evals/CLAUDE.md`. Run them only with `evals/run.sh`.
 - This repo is public: never commit eval results, they hold local paths and session data (`evals/results/` is git-ignored).
-- The `description` in `SKILL.md` decides whether the skill starts at all: keep it true for every mode (Haiku skipped a second wrap-up because it only promised a push and a PR). After changing it, also run `no-trigger` 5 times on Haiku.
+- The `description` in `SKILL.md` decides whether the skill starts at all: keep it true for every mode (Haiku skipped a second wrap-up because it only promised a push and a PR). After changing it, also run `no-trigger` 5 times on Sonnet.
 - Text the model must say at the end belongs in the report step of `SKILL.md`, word for word: "end by asking" in step 0 was missed by Haiku. Likewise a rule's exceptions go in its opening condition: one at the end of a bullet whose first words didn't match was skipped in 3 of 4 runs.
 - A limit the model must keep (a length, a format) needs a command in `SKILL.md` that prints the violations, to run until it prints nothing: "under 80 characters" as a rule alone left an old long title in 4 of 4 runs, with the command in 0 of 8.
 - A check in `SKILL.md` needs output no other command prints: Haiku batches commands and took `ls` output for the tracked-file check's. Use a built-in flag (`git ls-files -s`), not a piped label: Haiku drops the pipe.
 - Take the "before" runs before editing `SKILL.md`: a copy of the repo elsewhere is refused as an untrusted plugin.
-- Single developer on Pro: after a `SKILL.md` change run the cases once on Haiku, and a changed risky git step's case 3 times on the model in use (commands in the README). Don't run all cases on all models unless asked: 90 runs cost about $10 and can use up the 5-hour limit.
+- Single developer on Pro: after a `SKILL.md` change run the cases once on Sonnet (the skill is written for Sonnet and Opus, not Haiku), and a changed risky git step's case 3 times on the model in use (commands in the README). Don't run all cases on all models unless asked: 90 runs cost about $10 and can use up the 5-hour limit.
 
 ## Hook
 - Claude Code caps `additionalContext` and `systemMessage` at 10,000 characters each; above that Claude gets only a file path and a preview of up to 2,000. Check the length when changing the hook's text or the skill's HANDOVER.md limits.
