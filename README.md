@@ -42,5 +42,5 @@ The checks read the real commits, pushes and branch switches from git's logs. PR
 - In a linked git worktree, the skill and the hook use the main folder's `HANDOVER.md`.
 - Check: `claude plugin validate . && bash hooks/test.sh`
 - `hooks/test.sh` covers only the hook and the plugin's JSON files. After changing `SKILL.md`, run every case once on Sonnet (10 runs, about $1; needs `bubblewrap` and `socat`): `evals/run.sh --ablation none --runs 1 -j 4 --model claude-sonnet-5-6`
-- After changing a risky git step, also run its case 3 times on the model you use: `evals/run.sh --ablation none --runs 3 --case <name> --model claude-opus-5-5` (about $0.75; Sonnet about $0.30)
+- After changing a risky git step, also run its case 3 times on the model you use: `evals/run.sh --ablation none --runs 3 --case <name> --model claude-opus-5-6` (about $0.60; Sonnet about $0.30)
 - Releases: after a `feat:` or `fix:` PR is merged, [release-please](https://github.com/googleapis/release-please) opens or updates a release PR that sets `version` in `.claude-plugin/plugin.json` and writes `CHANGELOG.md`. Existing users get the changes when that PR is merged; a new install gets the current `main`.
