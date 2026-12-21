@@ -16,5 +16,5 @@ echo '[{"number":7,"state":"OPEN","headRefName":"feat/x","title":"feat: add x","
 # the first wrap-up ended here: back on main, its PR named in HANDOVER.md
 git switch -q main
 echo HANDOVER.md >> .git/info/exclude
-# an old item with a title too long for one console line
-printf '# HANDOVER\nPR #7 (feat/x) open\n\n## TO-DO (priority order)\n1. [nice] rename the demo to sample-app: the README title, the Makefile and the package name must change together, and the old name must keep working until March | README.md:1 | - | -\n' > HANDOVER.md
+# old items with titles too long for one console line, a held doc learning too
+printf '# HANDOVER\nPR #7 (feat/x) open\n\n## TO-DO (priority order)\n1. [nice] rename the demo to sample-app: the README title, the Makefile and the package name must change together, and the old name must keep working until March | README.md:1 | - | -\n2. [should] record in CLAUDE.md: releases are tagged `v*` from main only, the changelog entry is written by hand before the tag, and the tag must be signed or the publish job skips it without an error | CLAUDE.md | at the next wrap-up | -\n' > HANDOVER.md

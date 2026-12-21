@@ -4,7 +4,7 @@ set -euo pipefail
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null # GitHub's runners trust every repo owner (safe.directory=*)
 hook="$(cd "$(dirname "$0")" && pwd)/show-handover.sh"
 t="$(mktemp -d)"; trap 'rm -rf "$t"' EXIT
-for j in hooks/hooks.json .claude-plugin/plugin.json .claude-plugin/marketplace.json; do
+for j in hooks/hooks.json .claude-plugin/plugin.json .claude-plugin/marketplace.json release-please-config.json .release-please-manifest.json; do
   jq -es 'length == 1' "$(dirname "$hook")/../$j" >/dev/null # valid and not empty: a broken one disables the plugin
 done
 run() { CLAUDE_PROJECT_DIR="$1" bash "$hook"; }
@@ -26,9 +26,9 @@ run "$t" | jq -e '.hookSpecificOutput.additionalContext | [scan("Ship it")] | le
 
 z="$(printf 'ż%.0s' $(seq 310))"
 printf '## TO-DO\n1. %s\n' "$z" > "$t/HANDOVER.md"
-[ "$(LC_ALL=C run "$t" | jq -r '.systemMessage | split("  1. ")[1] | . == "ż" * 99 + "…"')" = true ] # cut by characters, also where awk counts bytes
-printf '## TO-DO\n1. %s\n' "${z:0:100}" > "$t/HANDOVER.md"
-[ "$(run "$t" | jq -r '.systemMessage | split("  1. ")[1] | . == "ż" * 100')" = true ] # exactly 100 fits: not cut
+[ "$(LC_ALL=C run "$t" | jq -r '.systemMessage | split("  1. ")[1] | . == "ż" * 299 + "…"')" = true ] # cut by characters, also where awk counts bytes
+printf '## TO-DO\n1. %s\n' "${z:0:300}" > "$t/HANDOVER.md"
+[ "$(run "$t" | jq -r '.systemMessage | split("  1. ")[1] | . == "ż" * 300')" = true ] # exactly 300 fits: an old long title is shown whole
 
 printf '## TO-DO\r\n1. a\r\n' > "$t/HANDOVER.md"
 out="$(run "$t")"
@@ -76,4 +76,6 @@ git -C "$t/linked" add HANDOVER.md
 
 { echo '## TO-DO'; for i in $(seq 20); do printf '%d. %0190d\n' "$i" 0; done; } > "$m/HANDOVER.md"
 [ "$(run "$m" | jq '.hookSpecificOutput.additionalContext | length')" -lt 10000 ] # the skill's 4,000-character limit fits Claude Code's cap
+{ echo '## TO-DO'; for i in $(seq 20); do printf '%d. %0400d\n' "$i" 0; done; } > "$t/HANDOVER.md"
+[ "$(run "$t" | jq '.systemMessage | length')" -lt 10000 ] # 20 titles at the cut length fit the cap too
 echo ok

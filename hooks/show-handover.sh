@@ -59,8 +59,9 @@ todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -aE '^[0-9]+\.' 
     }')"
 order=${todo%%$'\n'*}
 todo=${todo#*$'\n'}
-# Titles are cut to 100 characters, one console line, here and not in awk: mawk counts bytes and can split a letter.
-todo="$(jq -Rr 'sub("^(?<kept>[! ] [0-9]+\\. .{99})..+"; .kept + "…")' <<<"$todo")"
+# The skill keeps titles under 80 characters. An older long one wraps and is shown whole, up to the skill's 300 per item,
+# so that 20 stay under Claude Code's cap. Cut here and not in awk: mawk counts bytes and can split a letter.
+todo="$(jq -Rr 'sub("^(?<kept>[! ] [0-9]+\\. .{299})..+"; .kept + "…")' <<<"$todo")"
 if [ -n "$hidden" ]; then
   hidden="$hidden is not shown: wrap up here to merge it into this list."
   todo+=$'\n\n'"$hidden"
