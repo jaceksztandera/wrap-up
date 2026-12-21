@@ -1,6 +1,8 @@
 {
   "name": "wrap-up",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "End-of-session wrap-up: next steps in HANDOVER.md, learnings in CLAUDE.md, and the TO-DO list shown at the next session start",
-  "author": { "name": "jaceksztandera" }
+  "author": {
+    "name": "jaceksztandera"
+  }
 }
