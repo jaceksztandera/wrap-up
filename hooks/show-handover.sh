@@ -36,9 +36,9 @@ if ! command -v jq >/dev/null; then
 fi
 # Display only: titles grouped by who acts, "!" for must. Numbered in the order shown.
 # The first line is for Claude, not shown: each shown number and its position in the file, e.g. 1=2.
-# -a and LC_ALL=C: a badly encoded letter must not hide an item or stop a pattern from matching.
-todo="$(tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -aE '^[0-9]+\.' |
-  LC_ALL=C awk '
+# -a and LC_ALL=C: a badly encoded letter must not hide an item, stop a pattern from matching, or stop macOS's tr and sed.
+todo="$(export LC_ALL=C; tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep -aE '^[0-9]+\.' |
+  awk '
     NR <= 20 {
       sub(/^[0-9]+\.[ \t]*/, "")
       wait = /\|[ \t]*waiting on user[ \t]*$/

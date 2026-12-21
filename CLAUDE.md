@@ -16,14 +16,16 @@ Commands are in the README under "Develop".
 - Claude Code caps `additionalContext` and `systemMessage` at 10,000 characters each; above that Claude gets only a file path and a preview of up to 2,000. Check the length when changing the hook's text or the skill's HANDOVER.md limits.
 - `GIT_TEST_ASSUME_DIFFERENT_OWNER=1` makes git refuse a repo as if another user owned it: use it to test the hook on such a repo. It has no effect where git config sets `safe.directory = *`, as GitHub's runners do: keep `hooks/test.sh` ignoring system and global git config.
 - The hook's `awk` may be `mawk` (Debian/Ubuntu default), which counts bytes: `substr` can cut `ż` in half. `gawk` hides it: test text handling with `LC_ALL=C` or `mawk`, and cut text in `jq`. Badly encoded bytes fail the other way round: in a UTF-8 locale `gawk`'s `.` does not match them and `grep` drops the line, so test those in `C` and `C.UTF-8`. Set the locale on the hook call, not on all of `hooks/test.sh`: under `LC_ALL=C` the test's own `${z:0:300}` cuts bytes and it fails.
+- macOS `tr` and `sed` are known to stop on badly encoded bytes: keep `LC_ALL=C` over the hook's whole text chain. The Linux tools accept them, so no test here or in CI shows it when it is missing.
 - Text the hook shows the user is plain words for them (NEXT UP, YOUR DECISION), not agent states (READY, WAITING ON YOU).
 
 ## Reviews
-- Whole-repo audits find something new every time (2026-12-19: no must-fix): review diffs instead, and check HANDOVER.md for known findings first.
+- Whole-repo audits find something new every time (2026-12-19 and 2026-12-21: no must-fix): review diffs instead, and check HANDOVER.md for known findings first.
 
 ## GitHub
 - PR titles start with `feat:` or `fix:` when users should get the change: release-please releases only those (`docs:`, `test:`, `ci:` and `chore:` do not release). The squash commit must carry that title.
 - Never edit `version` in `.claude-plugin/plugin.json` or `.release-please-manifest.json` by hand: the release PR sets both.
 - The repo allows only GitHub's own actions and `googleapis/release-please-action`: allow a new one before the merge (`gh api repos/{owner}/{repo}/actions/permissions/selected-actions`). PR checks do not show the error, and a run that failed at startup can't be rerun.
+- Before making the `test` check required on `main`, see whether it runs on release-please's PR: PRs opened with the built-in `GITHUB_TOKEN` start no workflows by default, so a required check could block every release.
 - Dependabot bumps the SHA-pinned actions monthly (`ci:` titles, no release). PR checks do not test a `release-please-action` bump or `.github/dependabot.yml`: read the action's release notes before the merge, and check Insights → Dependency graph → Dependabot after a config change.
 - `gh pr edit` fails here with a "Projects (classic)" error and changes nothing: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>`.
