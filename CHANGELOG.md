@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/jaceksztandera/wrap-up/compare/v1.0.1...v1.0.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* shorten the wrap-up skill ([#23](https://github.com/jaceksztandera/wrap-up/issues/23)) ([7c04ead](https://github.com/jaceksztandera/wrap-up/commit/7c04eadd4f5e66dff184e18597df2cf5f0e65f9c))
+
 ## [1.0.1](https://github.com/jaceksztandera/wrap-up/compare/v1.0.0...v1.0.1) (2026-12-21)
 
 
