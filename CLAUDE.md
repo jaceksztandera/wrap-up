@@ -10,12 +10,14 @@ Commands are in the README under "Develop".
 - Read the trace before blaming the model for a miss: most were our own pattern, fixture or sandbox. Without `--keep-temp` the trace is gone.
 - The eval refuses some Bash commands outright, mostly ones that write to `.git/info/exclude`: list them with `jq 'select(.type=="result").permission_denials'` on the trace before judging what the model did.
 - Three runs can miss an intermittent bug (one showed up in 2 of 8): run a suspect case 8 times, before and after the fix.
+- Passing runs do not prove a `SKILL.md` fix: 17 of 17 passed while Haiku dropped the new part of a command in 6 of 9 worktree runs. List each run's commands from its `trace.jsonl` before calling it fixed.
 - A run that says `gh` is missing means the fake `evals/gh` rejected a call (`gh --version` did): search the trace for `not supported here` and add the call there.
 - `--ablation with-without` doubles the runs and overstates the skill's effect: many checks look for its own conventions, and the sandbox blocks Claude's memory folder, where the runs without it try to save notes.
 - To debug a failing run add `--keep-temp` and an `--output-dir` outside the repo, and save the output: it names each run's kept `claude-eval-*` folder in `~/.cache/wrap-up-eval`. With `-j` the lines interleave: a run's `kept temp:` line comes before its score line, not after. The final message is `jq -r 'select(.type=="result").result' <folder>/out/trace.jsonl`; the prompt is only under `<folder>/config/projects/`. Delete the folders afterwards (`chmod -R u+rwX` first).
 - The `description` in `SKILL.md` decides whether the skill starts at all: keep it true for every mode (Haiku skipped a second wrap-up because it only promised a push and a PR). After changing it, also run `no-trigger` 5 times on Haiku.
 - Text the model must say at the end belongs in the report step of `SKILL.md`, word for word: "end by asking" in step 0 was missed by Haiku. Likewise a rule's exceptions go in its opening condition: one at the end of a bullet whose first words didn't match was skipped in 3 of 4 runs.
 - A limit the model must keep (a length, a format) needs a command in `SKILL.md` that prints the violations, to run until it prints nothing: "under 80 characters" as a rule alone left an old long title in 4 of 4 runs, with the command in 0 of 8.
+- A check in `SKILL.md` needs output no other command prints: Haiku batches commands and took `ls` output for the tracked-file check's. Use a built-in flag (`git ls-files -s`), not a piped label: Haiku drops the pipe.
 - `on-main` must start without a HANDOVER.md: it is the only hold-mode case that tests creating one. Put old items in `second-wrap-up`.
 - In a `regex` grader with the `m` flag `^` matches at every line: start a "nowhere in the file" check with `(?<![\s\S])`, or it passes from a later line.
 - A "text must not be there" grader matches the whole unwanted item, not one word from it: Opus rightly mentioned the word in a warning and 2 of 3 good runs failed.
@@ -40,4 +42,5 @@ Commands are in the README under "Develop".
 ## GitHub
 - PR titles start with `feat:` or `fix:` when users should get the change: release-please releases only those (`docs:`, `test:`, `ci:` and `chore:` do not release). The squash commit must carry that title.
 - Never edit `version` in `.claude-plugin/plugin.json` or `.release-please-manifest.json` by hand: the release PR sets both.
+- The repo allows only GitHub's own actions and `googleapis/release-please-action`: allow a new one before the merge (`gh api repos/{owner}/{repo}/actions/permissions/selected-actions`). PR checks do not show the error, and a run that failed at startup can't be rerun.
 - `gh pr edit` fails here with a "Projects (classic)" error and changes nothing: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>`.
