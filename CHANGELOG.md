@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3](https://github.com/jaceksztandera/wrap-up/compare/v1.0.2...v1.0.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* show the list in a submodule's worktree ([#25](https://github.com/jaceksztandera/wrap-up/issues/25)) ([b7a943d](https://github.com/jaceksztandera/wrap-up/commit/b7a943d5ad990d10dea04cca4647fa7ce8dc9b04))
+
 ## [1.0.2](https://github.com/jaceksztandera/wrap-up/compare/v1.0.1...v1.0.2) (2026-12-21)
 
 

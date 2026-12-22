@@ -1,6 +1,6 @@
 {
   "name": "wrap-up",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Shows your prioritized TO-DO list at every session start. Say \"wrap up\" to end a session: next steps go to HANDOVER.md, learnings to CLAUDE.md",
   "author": {
     "name": "jaceksztandera"
