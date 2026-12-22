@@ -32,3 +32,6 @@ Commands are in the README under "Develop".
 - Dependabot bumps the SHA-pinned actions monthly (`ci:` titles, no release). PR checks do not test a `release-please-action` bump or `.github/dependabot.yml`: read the action's release notes before the merge, and check Insights → Dependency graph → Dependabot after a config change.
 - `gh pr edit` fails here with a "Projects (classic)" error and changes nothing: use `gh api -X PATCH repos/{owner}/{repo}/pulls/<n> -F body=@<file>`.
 - Right after a push `gh pr checks` can exit 1 with "no checks reported": wait a few seconds and ask again.
+- Settings reviewed 2026-12-22, don't re-audit: release immutability is on, so a published release's tag and files can't be changed: fix a bad release with a new one. "Allow GitHub Actions to create and approve pull requests" must stay on for release-please. Dependabot alerts are on but skip SHA-pinned actions.
+- Left out on purpose while there is no community: code of conduct, PR template, `ACCESSIBILITY.md`, CodeQL.
+- GitHub shows an issue form only once it is on `main`: before the merge, validate it with `jsonschema` against `https://www.schemastore.org/github-issue-forms.json`.
