@@ -6,6 +6,8 @@ root="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null || echo "$dir")"
 # A linked worktree is deleted together with its ignored files, so the list lives in the main folder.
 if [ "$(git -C "$root" rev-parse --git-dir 2>/dev/null)" != "$(git -C "$root" rev-parse --git-common-dir 2>/dev/null)" ]; then
   main="$(git -C "$root" worktree list --porcelain | sed -n '1s/^worktree //p')"
+  # For a submodule that is .git/modules/<name>, not its folder. A bare repo has no folder: keep the path.
+  main="$(git -C "$main" rev-parse --show-toplevel 2>/dev/null || echo "$main")"
   if [ -f "$main/HANDOVER.md" ]; then
     # Not for a tracked one: it came with the repo, so it must not be merged into the user's notes.
     if [ -f "$root/HANDOVER.md" ] && ! git -C "$root" ls-files --error-unmatch ':(icase)HANDOVER.md' >/dev/null 2>&1; then

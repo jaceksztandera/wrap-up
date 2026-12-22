@@ -18,6 +18,7 @@ Commands are in the README under "Develop".
 - `GIT_TEST_ASSUME_DIFFERENT_OWNER=1` makes git refuse a repo as if another user owned it: use it to test the hook on such a repo. It has no effect where git config sets `safe.directory = *`, as GitHub's runners do: keep `hooks/test.sh` ignoring system and global git config.
 - The hook's `awk` may be `mawk` (Debian/Ubuntu default), which counts bytes: `substr` can cut `ż` in half. `gawk` hides it: test text handling with `LC_ALL=C` or `mawk`, and cut text in `jq`. Badly encoded bytes fail the other way round: in a UTF-8 locale `gawk`'s `.` does not match them and `grep` drops the line, so test those in `C` and `C.UTF-8`. Set the locale on the hook call, not on all of `hooks/test.sh`: under `LC_ALL=C` the test's own `${z:0:300}` cuts bytes and it fails.
 - macOS `tr` and `sed` are known to stop on badly encoded bytes: keep `LC_ALL=C` over the hook's whole text chain. The Linux tools accept them, so no test here or in CI shows it when it is missing.
+- The hook and step 2 of `SKILL.md` each work out which folder holds `HANDOVER.md` (linked worktree, submodule): change both together, or the skill saves the list where the hook does not look.
 - Text the hook shows the user is plain words for them (NEXT UP, YOUR DECISION), not agent states (READY, WAITING ON YOU).
 
 ## Reviews

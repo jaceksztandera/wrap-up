@@ -1,12 +1,12 @@
 {
   "name": "wrap-up",
   "owner": { "name": "jaceksztandera" },
-  "description": "End-of-session wrap-up for Claude Code: hand over next steps and learnings to the next session",
+  "description": "Your prioritized TO-DO list at every Claude Code session start, and a wrap-up that hands over next steps and learnings",
   "plugins": [
     {
       "name": "wrap-up",
       "source": "./",
-      "description": "End-of-session wrap-up: next steps in HANDOVER.md, learnings in CLAUDE.md, and the TO-DO list shown at the next session start"
+      "description": "Shows your prioritized TO-DO list at every session start. Say \"wrap up\" to end a session: next steps go to HANDOVER.md, learnings to CLAUDE.md"
     }
   ]
 }

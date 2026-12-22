@@ -25,7 +25,7 @@ Check `git status -sb` and `gh pr view --json state,number,headRefOid`.
 From this conversation: what was done, what was found but not fixed, what was verified and how, and leftovers (uncommitted changes, test data, running servers). CLAUDE.md changes on another unmerged branch: don't add them again, name that branch in HANDOVER.md.
 
 ## 2. HANDOVER.md
-It is local-only, in the repo root. In a linked worktree use the one in the main folder (the first path in `git worktree list`); if the worktree has its own untracked one, merge it into that and delete it, but leave a tracked one alone and copy nothing from it.
+It is local-only, in the repo root. In a linked worktree use the one in the main folder (the first path in `git worktree list`; if that is inside `.git/modules/`, the path `git -C <it> rev-parse --show-toplevel` prints); if the worktree has its own untracked one, merge it into that and delete it, but leave a tracked one alone and copy nothing from it.
 - **Tracked by git?** If `git -C <main folder> ls-files -s ':(icase)HANDOVER.md'` prints anything, stop: don't write, commit or untrack it. Give the findings and TO-DO items in full in the reply, and end with the tracked-file line of step 5.
 - Not ignored (`git check-ignore -q HANDOVER.md` fails)? Append `HANDOVER.md` to the file `git rev-parse --git-path info/exclude` prints.
 - Content: `# HANDOVER`, one header line (date, version and whether it is deployed, open PRs, leftovers; take these from commands, not memory, and write them last), then `## TO-DO (priority order)` and items numbered 1, 2, 3… without gaps. The SessionStart hook reads that heading and those numbers. No other sections.

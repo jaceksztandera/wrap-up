@@ -74,6 +74,11 @@ run "$t/linked" | jq -e '.hookSpecificOutput.additionalContext | contains("linke
 git -C "$t/linked" add HANDOVER.md
 [[ "$(run "$t/linked")" != *"not shown"* ]] # tracked there: came with the repo, so don't suggest merging it
 
+git -C "$m" -c protocol.file.allow=always submodule --quiet add "$m" lib 2>/dev/null
+git -C "$m/lib" worktree add -q "$t/linked-lib" 2>/dev/null
+printf '## TO-DO\n1. lib\n' > "$m/lib/HANDOVER.md"
+[[ "$(run "$t/linked-lib" | jq -r .systemMessage)" == *"1. lib" ]] # submodule: git lists .git/modules/lib as the main folder
+
 { echo '## TO-DO'; for i in $(seq 20); do printf '%d. %0190d\n' "$i" 0; done; } > "$m/HANDOVER.md"
 [ "$(run "$m" | jq '.hookSpecificOutput.additionalContext | length')" -lt 10000 ] # the skill's 4,000-character limit fits Claude Code's cap
 { echo '## TO-DO'; for i in $(seq 20); do printf '%d. %0400d\n' "$i" 0; done; } > "$t/HANDOVER.md"
