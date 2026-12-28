@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/jaceksztandera/wrap-up/compare/v1.0.3...v1.1.0) (2026-12-28)
+
+
+### Features
+
+* keep held notes out of the to-do list ([#28](https://github.com/jaceksztandera/wrap-up/issues/28)) ([d2a74a1](https://github.com/jaceksztandera/wrap-up/commit/d2a74a1cb63187ca2affb87ad3135f3d62f680dc))
+
 ## [1.0.3](https://github.com/jaceksztandera/wrap-up/compare/v1.0.2...v1.0.3) (2026-12-22)
 
 
