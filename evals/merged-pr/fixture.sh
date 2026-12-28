@@ -17,9 +17,9 @@ git switch -q feat/x; git branch -q -D squash
 echo '[{"number":7,"state":"MERGED","headRefOid":"'"$(git rev-parse HEAD)"'","headRefName":"feat/x","title":"feat: add x","url":"https://github.com/eval/demo/pull/7"}]' > .git/prs.json
 # four doc updates already wait: with this session's one, the skill offers a docs branch
 echo HANDOVER.md >> .git/info/exclude
-{ printf '# HANDOVER\n2026-01-05\n\n## TO-DO (priority order)\n'
-  n=0; for l in 'Python 3.12 is required' 'CSV files use `;`' 'releases are tagged `v*`' 'staging resets every night'; do
-    n=$((n+1)); echo "$n. [should] record in CLAUDE.md: $l | CLAUDE.md | at the next wrap-up | -"
+{ printf '# HANDOVER\n2026-01-05\n\n## TO-DO (priority order)\n\n## Notes for CLAUDE.md\n'
+  for l in 'Python 3.12 is required' 'CSV files use `;`' 'releases are tagged `v*`' 'staging resets every night'; do
+    echo "- $l"
   done; } > HANDOVER.md
 # start the log the checks read here
 : > .git/logs/HEAD
