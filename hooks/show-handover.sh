@@ -61,6 +61,14 @@ todo="$(export LC_ALL=C; tr -d '\r' < "$f" | sed -n '/^## TO-DO/,/^## /p' | grep
     }')"
 order=${todo%%$'\n'*}
 todo=${todo#*$'\n'}
+# An empty list (or "None") above the skill's held notes is right, not unreadable. Text without numbers under the heading still is.
+if [[ $order == none* ]] && (export LC_ALL=C; tr -d '\r' < "$f" | awk '
+    /^## / { list = /^## TO-DO/; if (list) seen = 1; if (/^## Notes for /) notes = 1; next }
+    list && NF && !/^[-*_( ]*[Nn]one[.)*_ ]*$/ { text = 1 }
+    END { exit !(seen && notes && !text) }'); then
+  order="none, only notes for the docs are left"
+  todo="HANDOVER: nothing to do, only notes for Claude"
+fi
 # The skill keeps titles under 80 characters. An older long one wraps and is shown whole, up to the skill's 300 per item,
 # so that 20 stay under Claude Code's cap. Cut here and not in awk: mawk counts bytes and can split a letter.
 todo="$(jq -Rr 'sub("^(?<kept>[! ] [0-9]+\\. .{299})..+"; .kept + "…")' <<<"$todo")"

@@ -43,6 +43,17 @@ done
 printf '## To-do\n1. a\n' > "$t/HANDOVER.md"
 [[ "$(run "$t" | jq -r .systemMessage)" == "HANDOVER: list not read, no numbered items"* ]] # misspelt heading: not "0 to do"
 
+printf '## TO-DO (priority order)\r\n1. a\r\n\r\n## Notes for AGENTS.md\r\n- use make\xff\r\n' > "$t/HANDOVER.md"
+out="$(run "$t")"
+[ "$(jq -r .systemMessage <<<"$out")" = $'HANDOVER: 1 to do\n\nNEXT UP\n  1. a' ] # held notes are not shown as tasks
+[[ $out == *"use make"* ]] # but Claude gets them
+sed -i.bak '/^1\. a/d' "$t/HANDOVER.md"
+[ "$(run "$t" | jq -r .systemMessage)" = "HANDOVER: nothing to do, only notes for Claude" ] # only notes left
+printf '## TO-DO\nNone.\n\n## Notes for AGENTS.md\n- b\n' > "$t/HANDOVER.md"
+[ "$(run "$t" | jq -r .systemMessage)" = "HANDOVER: nothing to do, only notes for Claude" ] # "None" is an empty list
+printf '## TO-DO\n- a\n\n## Notes for AGENTS.md\n- b\n' > "$t/HANDOVER.md"
+[[ "$(run "$t" | jq -r .systemMessage)" == "HANDOVER: list not read"* ]] # tasks without numbers still warn
+
 { echo '## TO-DO'; for i in $(seq 3000); do echo "$i. item text item text item text item text item text"; done; } > "$t/HANDOVER.md"
 msg="$(run "$t" | jq -r .systemMessage)"
 [ "$(grep -c '^  [0-9]' <<<"$msg")" = 20 ] # very large list is capped
